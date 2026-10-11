@@ -1,0 +1,26 @@
+# model APIs
+anthropic
+openai
+google-generativeai
+
+# HF stack — OLMo 2 checkpoints, LoRA fine-tuning (RQ2 / RQ3)
+transformers
+datasets
+peft
+accelerate
+torch
+
+# features / classifier (RQ1)
+scikit-learn
+spacy
+nltk
+
+# diversity metrics (RQ3)
+sacrebleu      # Self-BLEU
+numpy
+pandas
+
+# notebooks / plotting
+jupyter
+matplotlib
+seaborn

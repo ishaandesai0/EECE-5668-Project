@@ -1,0 +1,23 @@
+# secrets
+.env
+*.key
+
+# python
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# large/generated data — keep the repo light, data lives elsewhere (drive/cluster)
+data/raw_responses/**/*.json
+data/human_refs/**/*
+!data/raw_responses/.gitkeep
+!data/human_refs/.gitkeep
+
+# model checkpoints
+*.safetensors
+*.bin
+*.pt
+
+# os cruft
+.DS_Store
