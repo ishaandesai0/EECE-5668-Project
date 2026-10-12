@@ -1,7 +1,7 @@
 # model APIs
 anthropic
 openai
-google-generativeai
+google-genai  # new unified SDK — import as `from google import genai`, not `google.generativeai`
 
 # HF stack — OLMo 2 checkpoints, LoRA fine-tuning (RQ2 / RQ3)
 transformers
