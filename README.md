@@ -24,7 +24,7 @@ data/
   human_refs/      HC3 subset (Q&A) and WritingPrompts subset (creative), for comparison
 
 src/
-  collection/      scripts that query Claude / ChatGPT / Copilot / Gemini / Grok
+  collection/      scripts that query Claude / ChatGPT / DeepSeek / Gemini / Grok
   features/        RQ1 feature extraction (overused words, markdown, sentence-length
                     variance, lexical diversity, hedging, Reinhart et al. grammatical features)
   classifier/       RQ1 logistic-regression fingerprint classifier + human-distance comparison
@@ -47,8 +47,8 @@ reports/
 - Fix temperature and log it for every generation (confound control from the proposal's
   Risks section).
 - Log model name, version string, and collection date for every response
-  (Copilot in particular, since it's built on OpenAI models and is our product-layer
-  control — version drift matters most there).
+  (temperature and model-version drift matter most for whichever model updates most
+  frequently — check each provider's changelog periodically).
 - k = 5 generations per prompt per model, stored under
   `data/raw_responses/<model>/<prompt_id>/gen_0..4.json`.
 

@@ -10,7 +10,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
 ## Phase 0 — Setup (now → Sun Oct 18)
 - [ ] Repo skeleton (done)
 - [ ] Finalize the ~300 fixed prompts across 3 genres (Q&A / practical writing / creative)
-- [ ] Confirm API/account access for all 5 models (Claude, ChatGPT, Copilot, Gemini, Grok) —
+- [ ] Confirm API/account access for all 5 models (Claude, ChatGPT, DeepSeek, Gemini, Grok) —
       flag now if anyone's missing access to one, cheaper to fix early
 - [ ] Pull HC3 subset (Q&A) and WritingPrompts subset (creative) for human references
 - [ ] Decide + lock fixed temperature and other generation settings for every model
