@@ -6,9 +6,13 @@ google-genai  # new unified SDK — import as `from google import genai`, not `g
 # HF stack — OLMo 2 checkpoints, LoRA fine-tuning (RQ2 / RQ3)
 transformers
 datasets
+huggingface_hub   # used directly by src/prompts/build_prompts.py (HfApi, hf_hub_download)
 peft
 accelerate
 torch
+
+# prompt-set building (src/prompts/build_prompts.py)
+pyarrow           # needed for pd.read_parquet on WritingPrompts
 
 # features / classifier (RQ1)
 scikit-learn

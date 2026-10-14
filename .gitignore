@@ -14,6 +14,9 @@ data/human_refs/**/*
 !data/raw_responses/.gitkeep
 !data/human_refs/.gitkeep
 
+# downloaded source data for src/prompts/build_prompts.py (AESLC github zip, etc.)
+.cache/
+
 # model checkpoints
 *.safetensors
 *.bin
