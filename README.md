@@ -19,11 +19,16 @@ methods) and `TIMELINE.md` for the week-by-week plan.
 
 ```
 data/
-  prompts/         the ~300 fixed prompts (Q&A / practical writing / creative), by genre
+  prompts/         prompts.jsonl — the 300 fixed prompts (100 qa / 100 email / 100 story),
+                    each already paired with a human_reference; built by src/prompts/
   raw_responses/   k=5 generations per prompt per model, logged with model version + date
-  human_refs/      HC3 subset (Q&A) and WritingPrompts subset (creative), for comparison
+  human_refs/      unused by the current pipeline — human references now ship bundled
+                    inside data/prompts/prompts.jsonl instead of a separate corpus sample
 
 src/
+  prompts/         build_prompts.py — generates data/prompts/prompts.jsonl from
+                    HC3 (qa), AESLC (email), WritingPrompts (story); seeded, rerun only
+                    if the prompt set itself needs to change
   collection/      scripts that query Claude / ChatGPT / DeepSeek / Gemini / Grok
   features/        RQ1 feature extraction (overused words, markdown, sentence-length
                     variance, lexical diversity, hedging, Reinhart et al. grammatical features)
@@ -44,11 +49,14 @@ reports/
 
 ## Data collection conventions
 
-- Fix temperature and log it for every generation (confound control from the proposal's
-  Risks section).
+- Generation settings, locked for every model: **temperature 0.7** (must be >0 — at 0 all
+  k=5 generations would be identical, breaking RQ3's diversity measurement), **max tokens
+  1500** (same cap everywhere, so length limits don't become their own confound), **no
+  custom system prompt** (provider default only). Everything else (top_p, etc.) left at
+  provider defaults.
 - Log model name, version string, and collection date for every response
-  (temperature and model-version drift matter most for whichever model updates most
-  frequently — check each provider's changelog periodically).
+  (model-version drift matters most for whichever model updates most frequently — check
+  each provider's changelog periodically).
 - k = 5 generations per prompt per model, stored under
   `data/raw_responses/<model>/<prompt_id>/gen_0..4.json`.
 

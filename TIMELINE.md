@@ -8,13 +8,22 @@ RQ2 as the core contribution, and RQ3's LoRA fine-tune as a stretch goal.
 Dates below are working targets, not hard deadlines except the two in bold.
 
 ## Phase 0 — Setup (now → Sun Oct 18)
-- [ ] Repo skeleton (done)
-- [ ] Finalize the ~300 fixed prompts across 3 genres (Q&A / practical writing / creative)
+- [x] Repo skeleton
+- [x] Generation settings locked: temperature 0.7 (must be >0 or k=5 generations would be
+      identical, breaking RQ3's diversity measurement), max tokens 1500 (same cap across
+      every category/model), no custom system prompt — provider defaults otherwise
+- [x] Finalize ~300 prompts + pull HC3/WritingPrompts/AESLC — `data/prompts/prompts.jsonl`
+      generated via `src/prompts/build_prompts.py` (100 qa / 100 email / 100 story, each
+      paired with a human reference). Caught and fixed a real bug along the way: HC3's
+      reddit_eli5 answers were pre-tokenized the same way WritingPrompts is ("word ." /
+      "do n't"), which would've handed the classifier a free, fake "human" signal
+      (spacing artifacts) instead of genuine style — fixed by extending the existing
+      WritingPrompts detokenizer to HC3 text too. Verified 0/100 qa and story rows show
+      artifacts post-fix; 300 unique prompt_ids, no duplicates.
 - [ ] Confirm API/account access for all 5 models (Claude, ChatGPT, DeepSeek, Gemini, Grok) —
       flag now if anyone's missing access to one, cheaper to fix early
-- [ ] Pull HC3 subset (Q&A) and WritingPrompts subset (creative) for human references
-- [ ] Decide + lock fixed temperature and other generation settings for every model
-- [ ] Skeleton collection script in `src/collection/` (doesn't need to be polished yet)
+- [ ] Skeleton collection script in `src/collection/` — not started (next real blocker:
+      reads `data/prompts/prompts.jsonl`, needs API keys above to actually run)
 
 ## Phase 1 — Data collection (Oct 19 → Oct 25)
 - [ ] Run all 300 prompts × 5 models × k=5 generations, log version/date per response
