@@ -66,9 +66,15 @@ def clean_whitespace(text):
     return text.strip()
 
 
-def detokenize_wp(text):
-    """WritingPrompts text is pre-tokenized ("do n't" , "word ." , "<newline>").
-    Undo that so human stories don't get fake style features from the spacing."""
+def detokenize(text):
+    """Undo NLTK-style pre-tokenization ("do n't" , "word ." , "<newline>").
+
+    Both WritingPrompts AND HC3's reddit_eli5 answers (sourced from the
+    classic ELI5 dataset) ship pre-tokenized this way. Skipping this for
+    either one leaves a dead-giveaway artifact (space before every period/
+    comma/contraction) that no LLM output would ever produce — the "human"
+    class would be trivially separable on spacing alone, not genuine style.
+    Used on HC3 question/answer text and WritingPrompts prompt/story text."""
     text = text.replace("<newline>", "\n")
     text = text.replace("``", '"').replace("''", '"')
     text = re.sub(r" (n't|'s|'re|'ve|'ll|'m|'d)\b", r"\1", text)   # do n't -> don't
@@ -82,7 +88,7 @@ def detokenize_wp(text):
 def clean_wp_prompt(text):
     """Strip the [ WP ] tag and fix tokenization in the prompt itself."""
     text = re.sub(r"^\s*\[\s*\w+\s*\]\s*", "", text)
-    return detokenize_wp(text)
+    return detokenize(text)
 
 
 # ---------------------------------------------------------------- loading
@@ -164,9 +170,9 @@ def hc3_candidates(df, category, rng):
     for _, r in df.iterrows():
         answers = list(r["human_answers"]) if isinstance(r["human_answers"], list) else []
         rng.shuffle(answers)
-        question = clean_whitespace(str(r["question"]))
+        question = detokenize(str(r["question"]))
         for a in answers:
-            a = clean_whitespace(str(a))
+            a = detokenize(str(a))
             if lo <= word_count(a) <= hi and question:
                 rows.append({"category": category,
                              "source": f"HC3/{r['subset']}",
@@ -218,7 +224,7 @@ def wp_candidates(df, rng):
         prompt = clean_wp_prompt(r["prompt"])
         if prompt in seen:
             continue
-        story = detokenize_wp(str(r["story"]))
+        story = detokenize(str(r["story"]))
         if lo <= word_count(story) <= hi:
             seen.add(prompt)
             rows.append({"category": "story",
