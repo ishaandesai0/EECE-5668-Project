@@ -13,13 +13,9 @@ Dates below are working targets, not hard deadlines except the two in bold.
       identical, breaking RQ3's diversity measurement), max tokens 1500 (same cap across
       every category/model), no custom system prompt — provider defaults otherwise
 - [x] Finalize ~300 prompts + pull HC3/WritingPrompts/AESLC — `data/prompts/prompts.jsonl`
-      generated via `src/prompts/build_prompts.py` (100 qa / 100 email / 100 story, each
-      paired with a human reference). Caught and fixed a real bug along the way: HC3's
-      reddit_eli5 answers were pre-tokenized the same way WritingPrompts is ("word ." /
-      "do n't"), which would've handed the classifier a free, fake "human" signal
-      (spacing artifacts) instead of genuine style — fixed by extending the existing
-      WritingPrompts detokenizer to HC3 text too. Verified 0/100 qa and story rows show
-      artifacts post-fix; 300 unique prompt_ids, no duplicates.
+      (100 qa / 100 email / 100 story, each paired with a human reference), via
+      `src/prompts/build_prompts.py`. Fixed a detokenization bug in HC3 answers along
+      the way; verified clean, no duplicate IDs.
 - [ ] Confirm API/account access for all 5 models (Claude, ChatGPT, DeepSeek, Gemini, Grok) —
       flag now if anyone's missing access to one, cheaper to fix early
 - [ ] Skeleton collection script in `src/collection/` — not started (next real blocker:
