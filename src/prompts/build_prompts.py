@@ -82,6 +82,7 @@ def detokenize(text):
     text = re.sub(r"([(\[$]) ", r"\1", text)                         # ( word -> (word
     text = re.sub(r'" (.*?) "', r'"\1"', text)                       # " hi " -> "hi"
     text = re.sub(r" *\n *", "\n", text)
+    text = fix_curly_quotes(text)
     return clean_whitespace(text)
 
 
@@ -89,6 +90,36 @@ def clean_wp_prompt(text):
     """Strip the [ WP ] tag and fix tokenization in the prompt itself."""
     text = re.sub(r"^\s*\[\s*\w+\s*\]\s*", "", text)
     return detokenize(text)
+
+
+# Curly quote marks (hard to type, so we use their codes)
+OPEN_DOUBLE = "\u201c"   # “
+CLOSE_DOUBLE = "\u201d"  # ”
+OPEN_SINGLE = "\u2018"   # ‘
+APOSTROPHE = "\u2019"    # ’
+
+
+def fix_curly_quotes(text):
+    """detokenize() only handles straight quotes; WritingPrompts (and a few
+    HC3 answers) also have spaced-out curly quotes: "It ’ s", "“ Hi ”"."""
+    text = text.replace(OPEN_DOUBLE + " ", OPEN_DOUBLE)
+    text = text.replace(" " + CLOSE_DOUBLE, CLOSE_DOUBLE)
+    text = text.replace(OPEN_SINGLE + " ", OPEN_SINGLE)
+    # "It ’ s" -> "It’s"
+    text = re.sub(" " + APOSTROPHE + r" ?(s|t|d|ll|re|ve|m)\b", APOSTROPHE + r"\1", text)
+    # "‘sorry ’" -> "‘sorry’"
+    text = text.replace(" " + APOSTROPHE, APOSTROPHE)
+    return text
+
+
+def fix_email_encoding(text):
+    """A few AESLC emails still contain old email-encoding codes
+    ("Than= ks=20"). Only touches emails that contain "=20"."""
+    if "=20" not in text:
+        return text
+    text = text.replace("=01)", "-").replace("=01,", "'")
+    text = text.replace("=20", "").replace("= ", "")
+    return re.sub(" {2,}", " ", text)
 
 
 # ---------------------------------------------------------------- loading
@@ -199,6 +230,7 @@ def email_candidates(df):
         if "_sent" not in r["file"]:
             continue
         body = clean_email(r["body"])
+        body = fix_email_encoding(body)
         if not (lo <= word_count(body) <= hi) or not r["subject"] or not r["annotations"]:
             continue
         gist = max(r["annotations"], key=len).rstrip(".")
