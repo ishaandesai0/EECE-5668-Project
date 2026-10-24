@@ -50,6 +50,11 @@ AESLC_ZIP = "https://github.com/ryanzhumich/AESLC/archive/refs/heads/master.zip"
 WORD_RANGE = {"qa": (60, 400), "advice": (60, 400), "email": (60, 400),
               "story": (150, 800)}
 
+# HC3 replaced links in Reddit posts with placeholders like "URL_0". The models
+# can't see those links, and no AI answer would contain the token, so any
+# row that has one (in the question or the human answer) is dropped.
+URL_TOKEN = re.compile(r"URL_\d+")
+
 STORY_INSTRUCTION = "Write a short story based on this prompt: "
 EMAIL_INSTRUCTION = 'Write a work email with the subject line "{subject}". It should be about: {gist}.'
 
@@ -195,16 +200,22 @@ def load_aeslc(aeslc_dir=None, cache_dir=".cache"):
 def hc3_candidates(df, category, rng):
     """One candidate per question: a random human answer (among that question's
     own answers) that fits the length range. Shuffled per-question so we don't
-    always land on whichever answer happened to be listed first."""
+    always land on whichever answer happened to be listed first.
+    Questions containing a URL_n placeholder are skipped entirely, and answers
+    containing one are skipped in favor of another answer to the same question."""
     lo, hi = WORD_RANGE[category]
     rows = []
     for _, r in df.iterrows():
         answers = list(r["human_answers"]) if isinstance(r["human_answers"], list) else []
         rng.shuffle(answers)
         question = detokenize(str(r["question"]))
+        if not question or URL_TOKEN.search(question):
+            continue
         for a in answers:
             a = detokenize(str(a))
-            if lo <= word_count(a) <= hi and question:
+            if URL_TOKEN.search(a):
+                continue
+            if lo <= word_count(a) <= hi:
                 rows.append({"category": category,
                              "source": f"HC3/{r['subset']}",
                              "source_id": str(r["id"]),
