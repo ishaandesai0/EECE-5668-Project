@@ -13,6 +13,9 @@ data/raw_responses/**/*.json
 data/human_refs/**/*
 !data/raw_responses/.gitkeep
 !data/human_refs/.gitkeep
+# collection run artifacts: failure log and any temp file left by an interrupted write
+data/raw_responses/_failures.jsonl
+data/raw_responses/**/*.tmp
 
 # downloaded source data for src/prompts/build_prompts.py (AESLC github zip, etc.)
 .cache/

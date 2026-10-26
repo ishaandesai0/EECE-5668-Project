@@ -1,68 +1,95 @@
 # Project Timeline
 
-Course meets Mondays. Key fixed dates: **midterm report + presentation — Mon Nov 2
-(Week 9)**, **final report + presentation — Mon Dec 14 (Week 15)**.
-Proposal (submitted 10/5) scoped RQ1 as the guaranteed midterm milestone,
+Course meets Mondays. Key fixed dates: **midterm report + presentation — Mon Nov 9**
+(moved from Nov 2 — confirmed via TA, as of 10/20), **final report + presentation —
+Mon Dec 14**. Proposal (submitted 10/5) scoped RQ1 as the guaranteed midterm milestone,
 RQ2 as the core contribution, and RQ3's LoRA fine-tune as a stretch goal.
 
 Dates below are working targets, not hard deadlines except the two in bold.
 
-## Phase 0 — Setup (now → Sun Oct 18)
+## Phase 0 — Setup (done Oct 26; planned for Oct 18)
 - [x] Repo skeleton
-- [x] Generation settings locked: temperature 0.7 (must be >0 or k=5 generations would be
-      identical, breaking RQ3's diversity measurement), max tokens 1500 (same cap across
-      every category/model), no custom system prompt — provider defaults otherwise
-- [x] Finalize ~300 prompts + pull HC3/WritingPrompts/AESLC — `data/prompts/prompts.jsonl`
-      (100 qa / 100 email / 100 story, each paired with a human reference), via
-      `src/prompts/build_prompts.py`. Fixed a detokenization bug in HC3 answers along
-      the way; verified clean, no duplicate IDs.
-- [ ] Confirm API/account access for all 5 models (Claude, ChatGPT, DeepSeek, Gemini, Grok) —
-      flag now if anyone's missing access to one, cheaper to fix early
-- [ ] Skeleton collection script in `src/collection/` — not started (next real blocker:
-      reads `data/prompts/prompts.jsonl`, needs API keys above to actually run)
+- [x] Generation settings locked: temperature 1.0 (Claude only accepts its default), max tokens
+      4000 (tokenizers differ, so a tight cap isn't a fair word budget), no custom system prompt
+- [x] ~300 prompts finalized — `data/prompts/prompts.jsonl` (100 qa / 100 email / 100
+      story + human reference each) via `src/prompts/build_prompts.py`. Two rounds of
+      cleanup fixes applied (detokenization bug, then spacing/garbled-word issues in
+      stories + emails) and rebuilt — verified clean.
+- [x] API/account access for all 5 models — keys set up and smoke-tested (`--limit 2 --k 1`):
+      claude-sonnet-5-5, gpt-6-sol, gemini-3.8-flash (billing enabled), deepseek-flash, grok-4.3.
+      Each passed: 0 truncated, no hidden reasoning tokens, no errors.
+- [x] Collection script `src/collection/collect.py` — resumable, retries, failure log, `--audit`
 
-## Phase 1 — Data collection (Oct 19 → Oct 25)
-- [ ] Run all 300 prompts × 5 models × k=5 generations, log version/date per response
+## Phase 1 — Data collection (Oct 26 → Oct 28; slipped ~1 week from Oct 19-25 plan)
+- [ ] Run all 300 prompts × 5 models × k=5 generations (1,500 calls per model), log
+      version/date per response. Rough cost: Claude ~$13.50, ChatGPT ~$4, Gemini ~$4,
+      DeepSeek ~$1.50, Grok ~$1. Generation 0 finishes first; check provider spend after it
+- [ ] `--audit` shows missing 0 for every model (failures are in `_failures.jsonl`); zip
+      `data/raw_responses` and share it (it's gitignored)
 - [ ] Sanity-check a sample by hand (no refusals/garbage dominating any one model's set)
-- [ ] Start RQ1 feature extraction pipeline (overused words, markdown, sentence-length
-      variance, lexical diversity, hedging, Reinhart et al. grammatical features)
+- [x] First draft of RQ1 feature extraction script — works on human responses now,
+      extend once AI responses are in
+- **Note:** qa and email human references have no line breaks (AESLC/HC3 source data
+  strips paragraph structure — not a bug, inherent to those sources). Markdown/bullet/
+  bold/line-break features are only meaningful for the **story** category; don't compare
+  them for qa/email.
 
-## Phase 2 — RQ1 analysis + midterm writeup (Oct 26 → Nov 1)
-- [ ] Finish feature extraction across full dataset
+## Phase 2 — RQ1 analysis + midterm writeup (Oct 29 → Nov 8)
+- [ ] Finish feature extraction across full dataset (v2; design the cleaning rules from ALL five
+      models' data, raw text is kept untouched):
+  - strip a leading subject line (formats seen: `**Subject: X**`, `Subject: X`,
+    `**Subject:** X`), a story title, and a trailing "let me know if you'd like..." offer;
+    keep them as features (`has_subject_line`, `has_title`, `has_postscript`)
+  - `placeholders_per100` (`[Your Name]` etc.), markdown-table count
+  - `emdash_per100` separate from `dash_per100` (humans use `--`; ignore spaced hyphens)
+  - typography (curly vs straight quotes, double spaces after periods): compare AI vs AI only,
+    human references can't show it. Run the classifier with and without these features
 - [ ] Train logistic-regression fingerprint classifier
 - [ ] Compare each model's feature distribution to the human distribution → shared "AI voice"
-- [ ] Draft midterm report + slides (RQ1 results are the core content; RQ2 can be
-      "in progress, here's the setup" at this stage per the proposal's own milestone framing)
+- [ ] Draft midterm report + slides (RQ1 is the core content; RQ2 can be "in progress")
+- Extra week here vs. the original plan, from the midterm date moving — use as buffer or
+  to start RQ2 setup early if ahead
 
-## **Mon Nov 2 — Midterm report + presentation due (Week 9)**
+## **Mon Nov 9 — Midterm report + presentation due**
 
-## Phase 3 — RQ2 setup / early runs (Nov 2 → Nov 8)
+## Phase 3 — RQ2 setup + early runs (Nov 10 → Nov 15)
 - [ ] Pull OLMo 2 base / SFT / DPO / instruct checkpoints (1B, free-GPU budget)
 - [ ] Run the same 300 prompts through all 4 stages
-- [ ] Incorporate any midterm feedback into scope before going further
+- [ ] Incorporate any midterm feedback into scope
 
-## Phase 4 — RQ2 analysis (Nov 9 → Nov 15)
+## Phase 4 — RQ2 analysis (Nov 16 → Nov 22)
 - [ ] Apply RQ1's feature pipeline to the OLMo stage outputs
 - [ ] Identify which stage each feature first appears/sharpens at
-- [ ] Cross-check against Tülu 3 post-training data for overrepresentation (scope this to a
-      sample, not a full-corpus scan — flagged as a feasibility risk in the proposal)
-
-## Phase 5 — RQ3 interventions (Nov 16 → Nov 22)
-- [ ] Prompting interventions: style instructions, human few-shot examples, verbalized sampling
-- [ ] If time allows: start LoRA fine-tune of a small open model on human-written responses
-      (stretch goal — do not let this block RQ3's prompting-only results)
+- [ ] Cross-check against Tülu 3 post-training data for overrepresentation (sample, not
+      full-corpus scan — feasibility risk flagged in the proposal)
 
 ## Thanksgiving week (Nov 23 → Nov 29) — buffer, expect reduced capacity
 
-## Phase 6 — RQ3 evaluation + consolidation (Nov 30 → Dec 6)
+## Phase 5 — RQ3 interventions (Nov 30 → Dec 6)
+- [ ] Prompting interventions: style instructions, human few-shot examples, verbalized sampling
+- [ ] If time allows: start LoRA fine-tune of a small open model (stretch — don't let it
+      block the prompting-only results)
+
+## Phase 6 — RQ3 evaluation, consolidation + final report (Dec 7 → Dec 13)
 - [ ] Self-BLEU / Distinct-n across each model's k=5 generations (mode-collapse check)
 - [ ] Pairwise LLM-as-judge comparisons, both answer orders
-- [ ] Small human evaluation (team + maybe a few outside readers)
-- [ ] Consolidate RQ1 + RQ2 + RQ3 results into one narrative
+- [ ] Small human evaluation
+- [ ] Consolidate RQ1 + RQ2 + RQ3 into final report + slides
+- RQ3 + final report compressed into 2 weeks (was 3) to absorb the midterm date moving a
+  week later — tightest part of the whole timeline, don't let Phase 5 slip
 
-## Phase 7 — Final report + presentation (Dec 7 → Dec 13)
-- [ ] Write final report
-- [ ] Build final slides
-- [ ] Rehearse presentation, assign speaking parts
+## **Mon Dec 14 — Final report + presentation due**
 
-## **Mon Dec 14 — Final report + presentation due (Week 15)**
+## Things to state in the report (limitations / deviations)
+- Models differ in tier (Claude Sonnet 5.5 and GPT-6 Sol are $2/$10 mid-tier; Gemini 3.8 Flash,
+  DeepSeek Flash and Grok 4.3 are cheaper everyday models). Proposal promised "widely used
+  assistants", not matched tiers.
+- Copilot was replaced by DeepSeek (no standalone API; drops the product-layer-only test).
+- Temperature 1.0 for all (Claude only accepts its default); Gemini 3.8 can't turn thinking off
+  (thinking_level "low"), measured as reason_tok. Max tokens 4000 because tokenizers differ.
+- Length differs a lot by model (smoke test, 6 samples: GPT/Grok near the human median, Claude/
+  Gemini/DeepSeek 2-3x longer). Features are per 100 words, but say so.
+- Paired email prompts are rebuilt from a human summary of the email, so models write from a
+  one-line gist while the human had full context (hence the bracket placeholders).
+- Human qa/email references have no line breaks or markdown (source data), so formatting
+  features are story-only; qa also contains tokenizer leftovers (spaced hyphens).
