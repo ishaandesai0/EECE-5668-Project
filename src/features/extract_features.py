@@ -59,7 +59,7 @@ def lexical_diversity(words, window=50):
 def extract(text):
     words = get_words(text)
     n_words = len(words)
-    lengths = [len(get_words(s)) for s in get_sentences(text)]
+    lengths = [len(get_words(s)) for s in get_sentences(text)] or [n_words]
     lines = text.splitlines()
 
     bullets = sum(1 for ln in lines if re.match(r"\s*([-*\u2022]|\d+[.)])\s+\w", ln))
