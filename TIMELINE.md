@@ -20,13 +20,19 @@ Dates below are working targets, not hard deadlines except the two in bold.
       Each passed: 0 truncated, no hidden reasoning tokens, no errors.
 - [x] Collection script `src/collection/collect.py` — resumable, retries, failure log, `--audit`
 
-## Phase 1 — Data collection (Oct 26 → Oct 28; slipped ~1 week from Oct 19-25 plan)
-- [ ] Run all 300 prompts × 5 models × k=5 generations (1,500 calls per model), log
-      version/date per response. Rough cost: Claude ~$13.50, ChatGPT ~$4, Gemini ~$4,
-      DeepSeek ~$1.50, Grok ~$1. Generation 0 finishes first; check provider spend after it
-- [ ] `--audit` shows missing 0 for every model (failures are in `_failures.jsonl`); zip
-      `data/raw_responses` and share it (it's gitignored)
-- [ ] Sanity-check a sample by hand (no refusals/garbage dominating any one model's set)
+## Phase 1 — Data collection (Oct 26 → Oct 28; ~1 week behind the Oct 19-25 plan; runs finished Oct 27)
+- [x] Run all 300 prompts × 5 models × k=5 generations — done Oct 27: 7,500 responses, 0 failed,
+      0 truncated, one model version per model (claude-sonnet-5-5, gpt-6-sol, gemini-3.8-flash,
+      deepseek-flash, grok-4.3). Est. spend from token counts: Claude ~$13, ChatGPT ~$3.90,
+      Gemini ~$3.70, DeepSeek ~$1.10, Grok ~$0.90 (confirm on the provider consoles)
+- [x] `--audit` shows missing 0 for every model
+- [ ] Back up `data/raw_responses` (zip) and share it with the team via Drive/OneDrive/Discovery
+      — it's gitignored on purpose, don't commit it
+- [x] Sanity-check (`src/collection/sanity_check.py`, Oct 27): no systematic refusals or junk.
+      Exclude from analysis: prompt `story-0005` (cites music "listed below" that no model
+      received) and the 8 refusal-like responses (Gemini story-0034 x4 safety refusals, Grok
+      story-0014 and story-0036 x1 each, Claude story-0005 x2). Drop refusals from the style
+      features but report the counts (0.1% of 7,500)
 - [x] First draft of RQ1 feature extraction script — works on human responses now,
       extend once AI responses are in
 - **Note:** qa and email human references have no line breaks (AESLC/HC3 source data
@@ -34,7 +40,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
   bold/line-break features are only meaningful for the **story** category; don't compare
   them for qa/email.
 
-## Phase 2 — RQ1 analysis + midterm writeup (Oct 29 → Nov 8)
+## Phase 2 — RQ1 analysis + midterm writeup (Oct 28 → Nov 8)
 - [ ] Finish feature extraction across full dataset (v2; design the cleaning rules from ALL five
       models' data, raw text is kept untouched):
   - strip a leading subject line (formats seen: `**Subject: X**`, `Subject: X`,
@@ -87,9 +93,18 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - Copilot was replaced by DeepSeek (no standalone API; drops the product-layer-only test).
 - Temperature 1.0 for all (Claude only accepts its default); Gemini 3.8 can't turn thinking off
   (thinking_level "low"), measured as reason_tok. Max tokens 4000 because tokenizers differ.
-- Length differs a lot by model (smoke test, 6 samples: GPT/Grok near the human median, Claude/
-  Gemini/DeepSeek 2-3x longer). Features are per 100 words, but say so.
+- Length differs a lot by model (full data, mean words per response, qa/email/story): Claude
+  313/237/765, ChatGPT 146/52/386, DeepSeek 338/113/898, Gemini 356/155/869, Grok 142/76/291;
+  human mean/median 130/100, 120/89, 410/386. Features are per 100 words, but say so, and
+  re-check the key results on length-matched subsets.
 - Paired email prompts are rebuilt from a human summary of the email, so models write from a
   one-line gist while the human had full context (hence the bracket placeholders).
 - Human qa/email references have no line breaks or markdown (source data), so formatting
   features are story-only; qa also contains tokenizer leftovers (spaced hyphens).
+- Early sanity-check findings to test properly: Claude emails end with an assistant-style offer
+  59% of the time and Claude stories open with a title 99%; story openers are formulaic
+  ("The first..." ChatGPT 34%, DeepSeek 21%; "The last..." Claude 19%) while Gemini/Grok vary;
+  Q&A openers differ ("Imagine you..." Gemini 65%+, "Great question" DeepSeek 18% / Claude 8%);
+  every model writes [placeholders] in 92-100% of emails; Gemini refused one suicide-themed story
+  prompt in 4 of 5 generations. Openers are partly prompt-driven: check how many prompts
+  account for each model's top openers.
