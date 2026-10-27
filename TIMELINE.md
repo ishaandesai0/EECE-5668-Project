@@ -26,8 +26,8 @@ Dates below are working targets, not hard deadlines except the two in bold.
       deepseek-flash, grok-4.3). Est. spend from token counts: Claude ~$13, ChatGPT ~$3.90,
       Gemini ~$3.70, DeepSeek ~$1.10, Grok ~$0.90 (confirm on the provider consoles)
 - [x] `--audit` shows missing 0 for every model
-- [ ] Back up `data/raw_responses` (zip) and share it with the team via Drive/OneDrive/Discovery
-      — it's gitignored on purpose, don't commit it
+- [x] Back up `data/raw_responses`: zipped (7,500 files, 11 MB, count verified) and uploaded to
+      Drive. It's gitignored on purpose, don't commit it
 - [x] Sanity-check (`src/collection/sanity_check.py`, Oct 27): no systematic refusals or junk.
       Exclude from analysis: prompt `story-0005` (cites music "listed below" that no model
       received) and the 8 refusal-like responses (Gemini story-0034 x4 safety refusals, Grok
