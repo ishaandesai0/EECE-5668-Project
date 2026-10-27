@@ -16,6 +16,8 @@ data/human_refs/**/*
 # collection run artifacts: failure log and any temp file left by an interrupted write
 data/raw_responses/_failures.jsonl
 data/raw_responses/**/*.tmp
+# zip backups of the collected data: share by drive/Discovery, never commit
+raw_responses*.zip
 
 # downloaded source data for src/prompts/build_prompts.py (AESLC github zip, etc.)
 .cache/
