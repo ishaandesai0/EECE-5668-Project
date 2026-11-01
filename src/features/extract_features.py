@@ -138,10 +138,13 @@ def get_words(text):
     """Split text into lowercase words, without punctuation.
 
     Curly apostrophes become straight ones first, so "don’t" and "don't"
-    count as the same word. A word is any run of letters and apostrophes.
+    count as the same word. A word is any run of letters and apostrophes,
+    with apostrophes at either end removed, so a single-quoted 'word'
+    counts as word (and a lone ' is not a word).
     Example: "Don’t DELVE—ok?" -> ["don't", "delve", "ok"]
     """
-    return re.findall(r"[a-z']+", text.lower().replace("\u2019", "'"))
+    tokens = re.findall(r"[a-z']+", text.lower().replace("\u2019", "'"))
+    return [t.strip("'") for t in tokens if t.strip("'")]
 
 
 def per_100(count, n_words):
