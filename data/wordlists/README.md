@@ -11,3 +11,6 @@ updated without touching the code.
   biomedical publications through excess vocabulary", *Science Advances* 11(27), eadt3813.
   Downloaded from github.com/berenslab/llm-excess-vocab (`results/excess_words.csv`),
   MIT license. Unmodified.
+- `stopwords_en.txt` — scikit-learn's English stop-word list (318 words, scikit-learn
+  1.8.0, `sklearn.feature_extraction.text.ENGLISH_STOP_WORDS`), one per line. BSD-3-Clause
+  license. Used by `src/features/rank_words.py`.
