@@ -18,6 +18,8 @@ data/raw_responses/_failures.jsonl
 data/raw_responses/**/*.tmp
 # zip backups of the collected data: share by drive/Discovery, never commit
 raw_responses*.zip
+# Slurm job logs from the GPU runs
+logs/
 
 # downloaded source data for src/prompts/build_prompts.py (AESLC github zip, etc.)
 .cache/
