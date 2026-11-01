@@ -8,6 +8,7 @@ RQ2 as the core contribution, and RQ3's LoRA fine-tune as a stretch goal.
 Dates below are working targets, not hard deadlines except the two in bold.
 
 ## Phase 0 — Setup (done Oct 26; planned for Oct 18)
+
 - [x] Repo skeleton
 - [x] Generation settings locked: temperature 1.0 (Claude only accepts its default), max tokens
       4000 (tokenizers differ, so a tight cap isn't a fair word budget), no custom system prompt
@@ -21,6 +22,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - [x] Collection script `src/collection/collect.py` — resumable, retries, failure log, `--audit`
 
 ## Phase 1 — Data collection (Oct 26 → Oct 28; ~1 week behind the Oct 19-25 plan; runs finished Oct 27)
+
 - [x] Run all 300 prompts × 5 models × k=5 generations — done Oct 27: 7,500 responses, 0 failed,
       0 truncated, one model version per model (claude-sonnet-5-5, gpt-6-sol, gemini-3.8-flash,
       deepseek-flash, grok-4.3). Est. spend from token counts: Claude ~$13, ChatGPT ~$3.90,
@@ -41,29 +43,41 @@ Dates below are working targets, not hard deadlines except the two in bold.
   them for qa/email.
 
 ## Phase 2 — RQ1 analysis + midterm writeup (Oct 28 → Nov 8)
-- [ ] Finish feature extraction across full dataset (v2; design the cleaning rules from ALL five
-      models' data, raw text is kept untouched):
-  - strip a leading subject line (formats seen: `**Subject: X**`, `Subject: X`,
-    `**Subject:** X`), a story title, and a trailing "let me know if you'd like..." offer;
-    keep them as features (`has_subject_line`, `has_title`, `has_postscript`)
-  - `placeholders_per100` (`[Your Name]` etc.), markdown-table count
-  - `emdash_per100` separate from `dash_per100` (humans use `--`; ignore spaced hyphens)
-  - typography (curly vs straight quotes, double spaces after periods): compare AI vs AI only,
-    human references can't show it. Run the classifier with and without these features
-- [ ] Train logistic-regression fingerprint classifier
-- [ ] Compare each model's feature distribution to the human distribution → shared "AI voice"
-- [ ] Draft midterm report + slides (RQ1 is the core content; RQ2 can be "in progress")
-- Extra week here vs. the original plan, from the midterm date moving — use as buffer or
-  to start RQ2 setup early if ahead
+
+- [x] Feature extraction v2 (Stephany, Nov 1): subject lines, titles and closing offers stripped and
+      kept as flags; placeholders, em-dash vs any-dash, markdown, Juzek/Kobak word rates, MATTR
+      (window 25), typography; `exclude` flag (story-0005 + 8 refusals = 32 rows); 7,800 rows. Also
+      `make_split.py` (80/20 prompt split, seed 5668), `rank_words.py` (log-odds word rankings) and
+      `data/wordlists/`. Zero-words guard added in `per_100` (texts empty after stripping)
+- [x] RQ1 classifier (`src/classifier/classify.py`, Nov 1): see "RQ1 results so far" below
+- [x] Shared "AI voice" vs human: shorter, more uniform sentences, more em dashes (not Claude),
+      fewer hedges in email (human-vs-AI AUC, effect sizes, length-matched check all done)
+- [x] Commit `src/classifier/classify.py`
+- [ ] Midterm report (4 pages, NeurIPS template)
+- [ ] Midterm presentation: get the guidelines, build slides, rehearse (not started)
+- [ ] Team meeting: base-model prompt format for RQ2 (neutral scaffold = current default, vs
+      few-shot), who owns report / slides / presentation
+- RQ2 head start (done early, ahead of Phase 3): the GPU environment on Discovery works. V100s need
+  the `cu126` PyTorch build (the cu128 wheels dropped Volta/sm_70); torch 2.14.1+cu126 verified and
+  OLMo-2 Instruct generated at ~27 tok/s single-stream. `src/olmo_tracing/generate.py` +
+  `run_olmo.sbatch` are written (resumable, batched, same output layout as collect.py) and tested
+  with a fake model only. Remaining: pre-download the base/SFT/DPO checkpoints, GPU smoke test (does
+  the base scaffold stop cleanly?), throughput benchmark, then the full run (4 stages x 300 x 5)
+- Optional RQ1 extras if time: opener features (strongest fingerprints seen: "The first" /
+  "The last", "Imagine you"), Reinhart et al. grammatical features, a larger unpaired human
+  baseline for the word rankings
 
 ## **Mon Nov 9 — Midterm report + presentation due**
 
 ## Phase 3 — RQ2 setup + early runs (Nov 10 → Nov 15)
-- [ ] Pull OLMo 2 base / SFT / DPO / instruct checkpoints (1B, free-GPU budget)
-- [ ] Run the same 300 prompts through all 4 stages
+
+- [ ] Pull OLMo 2 base / SFT / DPO / instruct checkpoints (1B; Instruct already cached on Discovery)
+- [ ] Run the same 300 prompts through all 4 stages (script ready; try to start before Nov 9 so the
+      midterm can show a first stage-trace result, even gen 0 only)
 - [ ] Incorporate any midterm feedback into scope
 
 ## Phase 4 — RQ2 analysis (Nov 16 → Nov 22)
+
 - [ ] Apply RQ1's feature pipeline to the OLMo stage outputs
 - [ ] Identify which stage each feature first appears/sharpens at
 - [ ] Cross-check against Tülu 3 post-training data for overrepresentation (sample, not
@@ -72,11 +86,13 @@ Dates below are working targets, not hard deadlines except the two in bold.
 ## Thanksgiving week (Nov 23 → Nov 29) — buffer, expect reduced capacity
 
 ## Phase 5 — RQ3 interventions (Nov 30 → Dec 6)
+
 - [ ] Prompting interventions: style instructions, human few-shot examples, verbalized sampling
 - [ ] If time allows: start LoRA fine-tune of a small open model (stretch — don't let it
       block the prompting-only results)
 
 ## Phase 6 — RQ3 evaluation, consolidation + final report (Dec 7 → Dec 13)
+
 - [ ] Self-BLEU / Distinct-n across each model's k=5 generations (mode-collapse check)
 - [ ] Pairwise LLM-as-judge comparisons, both answer orders
 - [ ] Small human evaluation
@@ -87,6 +103,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
 ## **Mon Dec 14 — Final report + presentation due**
 
 ## Things to state in the report (limitations / deviations)
+
 - Models differ in tier (Claude Sonnet 5.5 and GPT-6 Sol are $2/$10 mid-tier; Gemini 3.8 Flash,
   DeepSeek Flash and Grok 4.3 are cheaper everyday models). Proposal promised "widely used
   assistants", not matched tiers.
@@ -108,3 +125,27 @@ Dates below are working targets, not hard deadlines except the two in bold.
   every model writes [placeholders] in 92-100% of emails; Gemini refused one suicide-themed story
   prompt in 4 of 5 generations. Openers are partly prompt-driven: check how many prompts
   account for each model's top openers.
+
+## RQ1 results so far (cleaned v2 features, Nov 1; numbers for the report)
+
+- Which model wrote it (AI texts only, held-out prompts, chance .20), Q&A / email / story / pooled:
+  all features .86/.69/.92/.74; without typography .82/.63/.91/.70; rhythm + dashes + vocabulary
+  only .61/.43/.76/.47; typography only .52/.33/.58/.45. 5-fold prompt-grouped CV agrees within 4
+  points. Errors follow length (Claude-Gemini in Q&A, ChatGPT-Grok in Q&A/email, DeepSeek-Gemini in
+  stories); emails are hardest
+- Human vs AI (CV AUC, features a human reference can show): .91/.89/.85; with length .96/.97/.92;
+  length-matched AI texts .91/.90/.84 (only 40-100 texts survive for the long-writing models).
+  Closest to human: Claude (.79-.86). Easiest to spot: DeepSeek in Q&A (.997), ChatGPT in email
+  (.95), Grok and Gemini in stories (.97/.96)
+- Em dashes per 100 words (Q&A/email/story): human .00/.00/.01; Claude .00/.01/.03; ChatGPT
+  .71/.07/.10; DeepSeek 1.67/.41/.15; Gemini .23/.07/.38; Grok .82/.22/1.11
+- Sentence-length SD in email: human 8.6 vs AI 3.1-6.7; sentence length in Q&A: human 21.2 vs
+  AI 13.7-18.8. Hedges in email: human .13 vs AI .01-.05. Kobak style words: AI emails use more
+  (.96-1.45 vs .70), AI Q&A uses fewer (.33-.46 vs .71). Juzek focal words: at most .03 for every
+  writer (the 2023-era tells have faded)
+- Typography depends on category within a model (Gemini curly-quote share .10 in Q&A vs .62 in
+  email); ChatGPT is ~1.0 curly everywhere, Claude 0; double spaces only from Grok
+- Word rankings (Stephany): few significant AI words (z>3: 3 Q&A, 14 email, 7 story), mostly task
+  words and recurring character names that differ by model
+- Caveats: AIs and humans got different instructions (part of the "shared voice" is task); the
+  human test split is small (~20 per category), so quote the CV AUC; dash features are collinear
