@@ -34,7 +34,6 @@ never changed), and kept as yes/no columns:
   (407), minus function words (authors' preposition/pronoun/particle tags + stop words) →
   386 words. List in `data/wordlists/kobak_excess_words.csv`. Tests whether AIs carry
   academic-register vocabulary into informal writing
-- A data-driven word list (learned from training prompts only) is planned
 - `hedges_per100` — hedge words (perhaps, might, likely, etc.)
 - `lexical_diversity` — MATTR (Covington & McFall, 2010): share of different words in a
   sliding 25-word window, averaged. Blank for texts under 25 words (72 of 7,768 analysed
@@ -51,3 +50,58 @@ be a small human-only signal for a classifier).
   source data strips paragraph structure). Formatting columns (bullets, headers,
   bold, tables) are structurally zero for human qa/email: compare them on **story** only.
 - The Reinhart et al. (2025) grammatical features are **not** implemented yet (planned).
+
+## Word rankings (`rank_words.py`) — descriptive, not a feature
+
+Run from the repo root: `python src/features/rank_words.py` (after `make_split.py`).
+Writes to `results/tables/word_rankings/`:
+- `word_rankings.csv` — one long table (~78,000 rows). Columns: `comparison`
+  (`ai_vs_human`, or a model name = that model vs the other four), `category`, `word`, `z`
+  (positive = leans toward the first group), rates per 1,000 words for each group, and the
+  number of prompts the word appears in for each group
+- `robustness.csv` — overlap of the top 25 words under other settings (25 matches the
+  size of the word tables we report; only this check uses the cutoff — the rankings file
+  keeps every word that passes the 5-prompt rule)
+
+**Trimming.** The full rankings had ~280,000 rows, mostly one-off names, typos and
+word forms seen in only a few prompts. Kept: words that appear in at least 5 prompts on
+either side (a word seen in fewer can't show a general habit, and its score is
+unreliable). z-scores are computed before trimming, so trimming changes no score; the
+robustness check uses the untrimmed scores. `MIN_PROMPTS` in the script sets the cutoff.
+
+**Method.** Log-odds ratio with an informative Dirichlet prior (Monroe, Colaresi & Quinn,
+2008); prior strength 0.1 × total word count. Text is measured after `strip_extras`; stop
+words removed (`data/wordlists/stopwords_en.txt`); excluded rows and refusals left out;
+training prompts only (`data/splits/split.json`). Each prompt counts equally: a prompt's AI
+counts are averaged over its answers, so a topic word repeated in all 25 AI answers to one
+prompt doesn't look like an AI habit. Antislop (Paech et al., ICLR 2026) uses a similar
+frequency comparison against a human baseline.
+
+**Result: few individually significant AI words.** Words with z > 3: Q&A 3, email 14,
+story 7. The top-word rankings are stable (top-25 overlap 20–25 of 25 across prior
+strengths 1 and 0.01 and minimum-spread rules of 5–20% of prompts), so they are reported
+as descriptive findings:
+- Q&A: like, imagine, big, super, tiny, kids — child-directed wording; the AIs take
+  "explain like I'm five" literally, which the Reddit answers didn't (task difference)
+- Email: hi, best, regards, title, team, date — greetings, sign-offs and placeholders
+  (task difference: the AIs had only a subject line and a one-line summary)
+- Story: recurring character names (Mara, Arthur, Leo, Julian, Marcus) and atmospheric
+  words (quiet, silence, air, light). Per model, the names differ (e.g. DeepSeek: Elara,
+  Elias; Gemini: Arthur, Julian, Vance; Grok: Lena, Mira) — a candidate fingerprint
+
+**Why we found few AI words, and what to do after the midterm.** This is mainly a limit
+of the source design, not evidence that AI vocabulary tells don't exist:
+1. Too little human text: 80 paired human references per category (~4.7k–14.5k words
+   after stop-word removal). Excess-vocabulary studies use far more (Kobak et al. used
+   millions of abstracts).
+2. Task differences: the ELI5 instruction and the minimal email prompts push the AIs
+   toward vocabulary the humans had no reason to use.
+3. Possibly real change: the 2023-era tells (e.g. "delve") have largely faded in these
+   2026 models (see `juzek_words_per100`).
+
+Planned extension: compare against a much larger, unpaired human baseline from the same
+three sources (more ELI5 answers, WritingPrompts stories, Enron emails). Word comparisons
+don't need pairing, and the build script has already downloaded these datasets
+(`.cache/`). The 80/20 split would still apply to the AI side if the lists ever become
+features.
+
