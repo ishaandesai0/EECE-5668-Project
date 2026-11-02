@@ -152,6 +152,9 @@ def per_100(count, n_words):
 
     Example: 3 em dashes in 150 words -> 2.0
     """
+    if n_words == 0:
+        return ""
+    
     return round(100 * count / n_words, 3)
 
 
