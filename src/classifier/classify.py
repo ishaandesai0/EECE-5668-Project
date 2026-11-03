@@ -108,7 +108,7 @@ def fingerprints(pipe, cols, cat, setname, top=5):
 
 # ------------------------------------------------------------------ B. human vs AI
 def human_cols(cat, with_length=False):
-    cols = RHYTHM + PUNCT + VOCAB + (FORMAT if cat == "story" else [])
+    cols = RHYTHM + ["dash_per100"] + VOCAB + (FORMAT if cat == "story" else [])
     return cols + (LENGTH if with_length else [])
 
 
@@ -134,6 +134,7 @@ def human_vs_ai(df, cat, train_ids, test_ids, rows, shared, matched):
         base["test_balanced_acc"] = round(balanced_accuracy_score(te.is_ai, prob > 0.5), 3)
     base["cv_auc"] = round(cv_auc(d, cols), 3)
     base["cv_auc_with_length"] = round(cv_auc(d, human_cols(cat, with_length=True)), 3)
+    base["cv_auc_with_emdash"] = round(cv_auc(d, human_cols(cat) + ["emdash_per100"]), 3)
     rows.append({**base, "versus": "all five models"})
     for m in MODELS:                                       # which model is closest to human?
         dm = d[(d.model == m) | (d.model == "human")]
@@ -229,7 +230,7 @@ def main():
     b = pd.DataFrame(b_rows)
     print("\n== B. Human vs AI (AUC; 0.5 = indistinguishable, 1.0 = perfectly separable)")
     print(b[b.versus == "all five models"][["category", "n_human", "n_ai", "test_auc", "test_balanced_acc",
-                                            "cv_auc", "cv_auc_with_length"]].to_string(index=False))
+                                            "cv_auc", "cv_auc_with_length", "cv_auc_with_emdash"]].to_string(index=False))
     print("\neach model vs human (cv_auc; lower = closer to human):")
     print(b[b.versus != "all five models"].pivot(index="versus", columns="category", values="cv_auc")[CATEGORIES].to_string())
     s = pd.DataFrame(shared)
