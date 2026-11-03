@@ -15,7 +15,7 @@ import spacy
 from extract_features import get_words, load_texts, strip_extras
 
 OUTPUT = Path("results/tables/biber_features.csv")
-LIMIT = 50  # number of texts to run; set to None for all texts
+LIMIT = None  # number of texts to run; set to None for all texts
 
 # pybiber counts per 1,000 tokens; we divide by 10 to get per 100 tokens.
 # f_44 is an average word length, not a count, so it stays as is.
