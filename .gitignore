@@ -31,3 +31,6 @@ logs/
 
 # os cruft
 .DS_Store
+results/tables/features.csv
+results/tables/word_rankings/
+results/tables/biber_test.csv
