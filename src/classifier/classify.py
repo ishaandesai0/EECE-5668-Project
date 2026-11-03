@@ -13,12 +13,15 @@ A. Source model (AI texts only, 5 classes, chance 20%), per category, trained on
      style_core       only sentence rhythm, dashes and vocabulary (no length, formatting,
                       framing flags, placeholders or typography)
      typography_only  just the two typography features (how much do they carry alone?)
-   Also: confusion matrix and each model's top features ("fingerprint") for no_typography.
+   Also: confusion matrix for no_typography, and each model's top features ("fingerprint")
+   for no_typography and style_core.
 B. Human vs AI (one human text per prompt vs the AI texts), per category, using ONLY features a
-   human reference can show: no typography, framing, placeholders or length; formatting only for
-   stories (human qa/email lost their line breaks). Reported as AUC (0.5 = indistinguishable),
-   overall and for each model vs human, plus univariate effect sizes (Cohen's d) for the
-   "shared voice", and a length-matched check (AI texts within +-30% of the human text's length).
+   human reference can show: no typography, framing, placeholders, length or true em dash
+   (humans typed " - " or "--" on plain keyboards; em dash is reported separately as
+   cv_auc_with_emdash); formatting only for stories (human qa/email lost their line breaks).
+   Reported as AUC (0.5 = indistinguishable), overall and for each model vs human, plus
+   univariate effect sizes (Cohen's d) for the "shared voice", and a length-matched check
+   (AI texts within +-30% of the human text's length).
 
 Usage (repo root):  python src/classifier/classify.py [--features ...] [--split ...]
 """
