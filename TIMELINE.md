@@ -53,6 +53,8 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - [x] Shared "AI voice" vs human: shorter, more uniform sentences, more em dashes (not Claude),
       fewer hedges in email (human-vs-AI AUC, effect sizes, length-matched check all done)
 - [x] Commit `src/classifier/classify.py`
+- [x] Grammatical features (`extract_biber.py`, `classify_grammar.py`); human-vs-AI uses the
+      all-dashes column, not the true em dash (Stephany, Nov 3)
 - [ ] Midterm report (4 pages, NeurIPS template)
 - [ ] Midterm presentation: get the guidelines, build slides, rehearse (not started)
 - [ ] Team meeting: base-model prompt format for RQ2 (neutral scaffold = current default, vs
@@ -64,8 +66,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
   with a fake model only. Remaining: pre-download the base/SFT/DPO checkpoints, GPU smoke test (does
   the base scaffold stop cleanly?), throughput benchmark, then the full run (4 stages x 300 x 5)
 - Optional RQ1 extras if time: opener features (strongest fingerprints seen: "The first" /
-  "The last", "Imagine you"), Reinhart et al. grammatical features, a larger unpaired human
-  baseline for the word rankings
+  "The last", "Imagine you"), a larger unpaired human baseline for the word rankings
 
 ## **Mon Nov 9 — Midterm report + presentation due**
 
@@ -133,10 +134,10 @@ Dates below are working targets, not hard deadlines except the two in bold.
   only .61/.43/.76/.47; typography only .52/.33/.58/.45. 5-fold prompt-grouped CV agrees within 4
   points. Errors follow length (Claude-Gemini in Q&A, ChatGPT-Grok in Q&A/email, DeepSeek-Gemini in
   stories); emails are hardest
-- Human vs AI (CV AUC, features a human reference can show): .91/.89/.85; with length .96/.97/.92;
-  length-matched AI texts .91/.90/.84 (only 40-100 texts survive for the long-writing models).
-  Closest to human: Claude (.79-.86). Easiest to spot: DeepSeek in Q&A (.997), ChatGPT in email
-  (.95), Grok and Gemini in stories (.97/.96)
+- Human vs AI (CV AUC, features a human reference can show): .90/.89/.73 (.91/.89/.85 with the
+  true em dash); with length .96/.96/.85; length-matched .90/.89/.73. Closest to human: Claude
+  (.78-.86). Easiest to spot: DeepSeek in Q&A (.995), ChatGPT in email (.95), Grok in stories (.94)
+- With grammar: which model .73/.56/.95 (vs .61/.43/.76); human vs AI .95/.98/.94 (vs .90/.89/.73)
 - Em dashes per 100 words (Q&A/email/story): human .00/.00/.01; Claude .00/.01/.03; ChatGPT
   .71/.07/.10; DeepSeek 1.67/.41/.15; Gemini .23/.07/.38; Grok .82/.22/1.11
 - Sentence-length SD in email: human 8.6 vs AI 3.1-6.7; sentence length in Q&A: human 21.2 vs
@@ -149,3 +150,4 @@ Dates below are working targets, not hard deadlines except the two in bold.
   words and recurring character names that differ by model
 - Caveats: AIs and humans got different instructions (part of the "shared voice" is task); the
   human test split is small (~20 per category), so quote the CV AUC; dash features are collinear
+  
