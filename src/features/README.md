@@ -49,7 +49,31 @@ be a small human-only signal for a classifier).
 - qa (HC3) and email (AESLC) human references have no line breaks or markdown (the
   source data strips paragraph structure). Formatting columns (bullets, headers,
   bold, tables) are structurally zero for human qa/email: compare them on **story** only.
-- The Reinhart et al. (2025) grammatical features are **not** implemented yet (planned).
+- Grammatical features: see "Grammatical features (`extract_biber.py`)" below.
+
+## Grammatical features (`extract_biber.py`)
+
+Run once from the repo root (about 20-45 minutes on a laptop):
+`python src/features/extract_biber.py` → `results/tables/biber_features.csv`
+
+- 66 of the 67 grammatical features of Biber (1988), as used by Reinhart et al. (2025),
+  counted by pybiber on spaCy's `en_core_web_sm` (3.8.0) parse. One row per text,
+  matching `features.csv` on `prompt_id`, `model` and `gen`.
+- Same texts and the same framing removal as `extract_features.py` (it imports
+  `load_texts` and `strip_extras`).
+- Markdown symbols (headers, bullet and number markers, `>` quotes, bold) are removed
+  before parsing, keeping the words; table rows are dropped (they aren't sentences).
+- Rates are per **100 tokens** (pybiber counts per 1,000; divided by 10). Tokens include
+  punctuation, so rates run a little lower than per-word rates.
+  `f_44_mean_word_length` is in letters.
+- `f_43_type_token` is dropped: pybiber falls back to plain TTR on texts under 100
+  words, and `lexical_diversity` (MATTR, window 25) already covers vocabulary variety.
+- A separate script because spaCy parsing is slow; `extract_features.py` stays fast.
+- Needs `pybiber==0.3.1` and `polars<2` (see requirements.txt), plus
+  `python -m spacy download en_core_web_sm`.
+
+**Known limitations:** bracket placeholders (`[Your Name]`) are parsed as ordinary text;
+the tagger is less accurate on loosely punctuated text (human Q&A).
 
 ## Word rankings (`rank_words.py`) — descriptive, not a feature
 
@@ -104,4 +128,3 @@ three sources (more ELI5 answers, WritingPrompts stories, Enron emails). Word co
 don't need pairing, and the build script has already downloaded these datasets
 (`.cache/`). The 80/20 split would still apply to the AI side if the lists ever become
 features.
-

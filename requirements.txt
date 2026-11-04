@@ -15,8 +15,10 @@ torch
 pyarrow           # needed for pd.read_parquet on WritingPrompts
 
 # features / classifier (RQ1)
-scikit-learn
+scikit-learn==1.9.1   # CV folds differ between versions; 1.9.1 reproduces the report
 spacy
+pybiber==0.3.1        # Biber grammatical features (extract_biber.py)
+polars<2              # pybiber 0.3.1 breaks on Polars 2.x
 nltk
 
 # diversity metrics (RQ3)
