@@ -60,9 +60,9 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - [x] Team meeting (Nov 6): owners set; RQ2 base format = plain `Request:` / `Response:` frame
       (chat template for the tuned stages)
 - RQ2 head start: Explorer GPU environment works (V100s need the `cu126` PyTorch build).
-  `generate.py` passed a smoke test (4 stages, none truncated, base stops cleanly); checkpoints
-  cached. Gen 0 (1 generation per prompt per stage, 1,200 answers) running Nov 6; base rerun
-  with the plain frame after. To do: `--scaffold-all` flag for the one-frame control, then k=5
+  Gen 0 done (1 generation per prompt per stage, 1,200 answers). Base hit the token cap in 19% of
+  answers (rambling), SFT 1%, DPO and Instruct 0. To do: `--scaffold-all` flag for the one-frame
+  control; decide top-p before k=5
 - Optional RQ1 extras if time: opener features (strongest fingerprints seen: "The first" /
   "The last", "Imagine you"), a larger unpaired human baseline for the word rankings
 
@@ -71,7 +71,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
 ## Phase 3 — RQ2 setup + early runs (Nov 10 → Nov 15)
 
 - [x] Pull OLMo 2 base / SFT / DPO / instruct checkpoints (1B; cached on Explorer)
-- [ ] Run the 300 prompts through all 4 stages: gen 0 started Nov 6; then k=5 and the one-frame control
+- [ ] Run the 300 prompts through all 4 stages: gen 0 done; then k=5 and the one-frame control
 - [ ] Incorporate any midterm feedback into scope
 
 ## Phase 4 — RQ2 analysis (Nov 16 → Nov 22)
