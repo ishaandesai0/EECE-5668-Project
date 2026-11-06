@@ -39,8 +39,8 @@ STAGES = {
     "instruct": {"label": "olmo2_instruct", "repo": "allenai/OLMo-2-0425-1B-Instruct", "format": "chat"},
 }
 TEMPERATURE = 1.0
-SCAFFOLD = "### Request\n{prompt}\n\n### Response\n"
-STOP = "\n###"
+SCAFFOLD = "Request:\n{prompt}\n\nResponse:\n"
+STOP = "\nRequest:"
 
 
 def load_prompts(limit=None):
