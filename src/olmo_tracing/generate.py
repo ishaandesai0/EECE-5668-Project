@@ -142,8 +142,8 @@ def make_generator(cfg, dtype, max_new_tokens):
         for ids, n_prompt in zip(new, n_in):
             ended = False
             for j, t in enumerate(ids):
-                if t in eos:
-                    ids, ended = ids[:j], True
+                if t in eos or t == tok.pad_token_id:      # EOS, or padding after a stop string
+                    ids, ended = ids[:j], t in eos
                     break
             text = tok.decode(ids, skip_special_tokens=True)
             if not chat and STOP in text:
