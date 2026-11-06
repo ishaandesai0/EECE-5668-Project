@@ -56,15 +56,13 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - [x] Grammatical features (`extract_biber.py`, `classify_grammar.py`); human-vs-AI uses the
       all-dashes column, not the true em dash (Stephany, Nov 3)
 - [ ] Midterm report (4 pages, NeurIPS template)
-- [ ] Midterm presentation: get the guidelines, build slides, rehearse (not started)
-- [ ] Team meeting: base-model prompt format for RQ2 (neutral scaffold = current default, vs
-      few-shot), who owns report / slides / presentation
-- RQ2 head start (done early, ahead of Phase 3): the GPU environment on Discovery works. V100s need
-  the `cu126` PyTorch build (the cu128 wheels dropped Volta/sm_70); torch 2.14.1+cu126 verified and
-  OLMo-2 Instruct generated at ~27 tok/s single-stream. `src/olmo_tracing/generate.py` +
-  `run_olmo.sbatch` are written (resumable, batched, same output layout as collect.py) and tested
-  with a fake model only. Remaining: pre-download the base/SFT/DPO checkpoints, GPU smoke test (does
-  the base scaffold stop cleanly?), throughput benchmark, then the full run (4 stages x 300 x 5)
+- [ ] Midterm presentation: slides built; rehearse before Nov 9
+- [x] Team meeting (Nov 6): owners set; RQ2 base format = plain `Request:` / `Response:` frame
+      (chat template for the tuned stages)
+- RQ2 head start: Explorer GPU environment works (V100s need the `cu126` PyTorch build).
+  `generate.py` passed a smoke test (4 stages, none truncated, base stops cleanly); checkpoints
+  cached. Gen 0 (1 generation per prompt per stage, 1,200 answers) running Nov 6; base rerun
+  with the plain frame after. To do: `--scaffold-all` flag for the one-frame control, then k=5
 - Optional RQ1 extras if time: opener features (strongest fingerprints seen: "The first" /
   "The last", "Imagine you"), a larger unpaired human baseline for the word rankings
 
@@ -72,9 +70,8 @@ Dates below are working targets, not hard deadlines except the two in bold.
 
 ## Phase 3 — RQ2 setup + early runs (Nov 10 → Nov 15)
 
-- [ ] Pull OLMo 2 base / SFT / DPO / instruct checkpoints (1B; Instruct already cached on Discovery)
-- [ ] Run the same 300 prompts through all 4 stages (script ready; try to start before Nov 9 so the
-      midterm can show a first stage-trace result, even gen 0 only)
+- [x] Pull OLMo 2 base / SFT / DPO / instruct checkpoints (1B; cached on Explorer)
+- [ ] Run the 300 prompts through all 4 stages: gen 0 started Nov 6; then k=5 and the one-frame control
 - [ ] Incorporate any midterm feedback into scope
 
 ## Phase 4 — RQ2 analysis (Nov 16 → Nov 22)
@@ -126,6 +123,8 @@ Dates below are working targets, not hard deadlines except the two in bold.
   every model writes [placeholders] in 92-100% of emails; Gemini refused one suicide-themed story
   prompt in 4 of 5 generations. Openers are partly prompt-driven: check how many prompts
   account for each model's top openers.
+- OLMo 1B base/SFT answers are often off-task, so some stage differences are task failure, not
+  style; the RQ2 trace is descriptive (checkpoints show when, not why)
 
 ## RQ1 results so far (cleaned v2 features, Nov 1; numbers for the report)
 

@@ -1,3 +1,57 @@
-RQ2: run the same fixed prompt set through OLMo 2 base / SFT / DPO / instruct checkpoints
-(1B scale, free-GPU budget) and apply src/features to the outputs. Goal: find which stage
-each fingerprint feature first appears or sharpens at.
+# RQ2: tracing style features through OLMo 2's training stages
+
+Run the same 300 prompts (`data/prompts/prompts.jsonl`) through four OLMo 2 1B checkpoints, then apply
+the `src/features` pipeline to the answers. The question: at which stage does each style feature
+(dashes, markdown, closing offers, titles, grammar) first appear or sharpen? Checkpoints show *when*,
+not *why*.
+
+| Stage | Label in `data/raw_responses/` | Checkpoint | Prompt format |
+|---|---|---|---|
+| Base | `olmo2_base` | `allenai/OLMo-2-0425-1B` | plain frame: `Request:\n{prompt}\n\nResponse:\n`, stops at the next `\nRequest:` |
+| SFT | `olmo2_sft` | `allenai/OLMo-2-0425-1B-SFT` | the model's chat template, no system prompt |
+| DPO | `olmo2_dpo` | `allenai/OLMo-2-0425-1B-DPO` | chat template |
+| RLVR (released as Instruct) | `olmo2_instruct` | `allenai/OLMo-2-0425-1B-Instruct` | chat template |
+
+The base model cannot follow a chat format, so it gets a plain request/response frame. We avoid
+`###` headers because they are markdown (they could prime the base model to write markdown, one of
+the features we measure) and a stop rule on `###` would cut off the model's own headers. A subset run
+with one frame for every stage, to check that stage differences are not format differences, is planned
+and not implemented yet (needs a `--scaffold-all` flag writing to separate labels).
+
+Sampling: temperature 1.0, top-p 1.0, top-k off, float16 (V100s have no bfloat16), `max_new_tokens`
+1500 by default (the API runs used a 4000-token cap). Output goes to
+`data/raw_responses/olmo2_<stage>/<prompt_id>/gen_<k>.json`, same schema as `collect.py`. The script
+is resumable: finished files are skipped.
+
+## Running it
+
+```bash
+python src/olmo_tracing/generate.py --help
+# smoke test: 2 prompts per category, 1 generation, all four stages
+python src/olmo_tracing/generate.py --stages base sft dpo instruct --limit 2 --k 1 --batch-size 6
+# gen 0: one generation per prompt per stage (1,200 answers)
+python src/olmo_tracing/generate.py --stages base sft dpo instruct --k 1 --batch-size 48
+```
+
+`run_olmo.sbatch` is the full-run Slurm wrapper (`mkdir -p logs` first). To rerun one stage after
+changing it, delete that stage's folder first (for example `data/raw_responses/olmo2_base`), because
+finished files are skipped.
+
+## Cluster notes (Explorer)
+
+- **Login**: SSH key required from Nov 6, 2026 (see the root README).
+- **Environment**: `module load python/3.13.5 cuda/12.8.0`, then the repo's `venv`. The V100s have no
+  kernels in the newest CUDA 12.8 PyTorch wheels, so install the CUDA 12.6 build on a compute node:
+  `pip install torch --index-url https://download.pytorch.org/whl/cu126`, plus `transformers`,
+  `accelerate`, `huggingface_hub` and `pandas`.
+- **Installs and downloads**: do them in a batch job, not on the login node, which kills big
+  processes with `Killed` (out of memory). For downloads, set `HF_HUB_DISABLE_XET=1` and use
+  `snapshot_download(repo, max_workers=2)`.
+- **GPU jobs**: `sbatch --partition=gpu-short --gres=gpu:1 --cpus-per-task=4 --mem=32G ...`. Batch
+  size 48 sits near the V100's memory limit for the long-answer stages; use `--batch-size 32` if a
+  job reports `OutOfMemoryError`.
+- **Git on the cluster**: set an identity once per repo (`git config user.email ...`,
+  `git config user.name ...`) before committing.
+- **Getting results to a laptop**: `tar -czf olmo_gen0.tgz data/raw_responses/olmo2_*`, download it
+  through MobaXterm's file panel, extract into `data/raw_responses`, then run
+  `src/features/extract_features.py`.
