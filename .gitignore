@@ -36,3 +36,8 @@ results/tables/word_rankings/
 results/tables/biber_test.csv
 results/tables/biber_features.csv
 results/tables/classifier/
+
+*.tgz
+results/figures/olmo_stage_trace*.png
+results/tables/olmo_trace/
+results/tables/sanity_check.csv

@@ -55,3 +55,17 @@ finished files are skipped.
 - **Getting results to a laptop**: `tar -czf olmo_gen0.tgz data/raw_responses/olmo2_*`, download it
   through MobaXterm's file panel, extract into `data/raw_responses`, then run
   `src/features/extract_features.py`.
+
+## Stage trace
+
+`python src/olmo_tracing/stage_trace.py` (repo root) reads `results/tables/features.csv` and each answer's
+`truncated` flag and prints, per category: how many answers hit the token cap; the mean of each style feature
+per stage (with human text and the 5 assistants for reference, for all answers and for answers that ended
+naturally); and the stage-to-stage change as an effect size (Cohen's d, `*` = |d| >= 0.5). It also lists OLMo
+answers flagged as refusals, writes `results/tables/olmo_trace/stage_trace.csv` and two charts to
+`results/figures/` (matplotlib optional).
+
+Known issues: base often does not end its answer (19% hit the cap in gen 0, mostly rambling; the `\nRequest:`
+stop string rarely fires), so use the natural-ending view when comparing base. Base also uses a different frame
+than the tuned stages. Sampling is pure (top-p 1.0, top-k off), which lets 1B text drift; changing it means
+rerunning all four stages.

@@ -76,8 +76,8 @@ Dates below are working targets, not hard deadlines except the two in bold.
 
 ## Phase 4 — RQ2 analysis (Nov 16 → Nov 22)
 
-- [ ] Apply RQ1's feature pipeline to the OLMo stage outputs
-- [ ] Identify which stage each feature first appears/sharpens at
+- [x] Apply RQ1's feature pipeline to the OLMo stage outputs (gen 0 via `stage_trace.py`; redo at k=5)
+- [ ] Identify which stage each feature first appears/sharpens at (first look below; confirm at k=5)
 - [ ] Cross-check against Tülu 3 post-training data for overrepresentation (sample, not
       full-corpus scan — feasibility risk flagged in the proposal)
 
@@ -150,3 +150,17 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - Caveats: AIs and humans got different instructions (part of the "shared voice" is task); the
   human test split is small (~20 per category), so quote the CV AUC; dash features are collinear
   
+
+## RQ2 first look (gen 0: 1 answer per prompt, ~100 per category and stage; `stage_trace.py`)
+
+- Email format starts at SFT. Subject lines .01 -> .36 -> .72 -> .81 (base -> SFT -> DPO -> Instruct; the 5
+  assistants average .98); placeholders per 100 words .36 -> 1.68 -> 1.38 -> 1.39 (assistants 3.89)
+- The big step is DPO (SFT -> DPO). Dashes per 100 words in stories .17 -> 1.02 (human .12, assistants .36),
+  in Q&A .06 -> .34; bold per 100 words in email 0 -> 1.36, in Q&A 0 -> .57; story titles .03 -> .33;
+  length in email 111 -> 315 words, in stories 386 -> 623; Kobak style words in email 1.34 -> 2.57
+- DPO -> Instruct (RLVR): every change |d| < 0.5. Closing offers appear at no stage
+- Base hit the token cap in 19% of answers (Q&A 27%), SFT 1%, DPO and Instruct 0; SFT refused 4 of 300 prompts
+- Not reproduced: the assistants' uniform sentences and low hedging. OLMo's sentence-length spread stays
+  above human (1B text, weak punctuation), so no sentence-level claims
+- Caveats: base uses a different prompt frame than the tuned stages (base -> SFT mixes stage and format);
+  one generation per prompt, no significance tests; one small model
