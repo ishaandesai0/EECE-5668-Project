@@ -2,8 +2,9 @@
 
 Joins features.csv with biber_features.csv (extract_biber.py) and reruns two of
 classify.py's analyses with the Biber grammatical features added:
-  A. which model wrote it (held-out test accuracy and 5-fold cross-validated
-     accuracy, chance = 0.20), plus each model's most typical grammar features
+  A. which model wrote it, per category and pooled (held-out test accuracy and
+     5-fold cross-validated accuracy, chance = 0.20), plus each model's most
+     typical grammar features
   B. human vs AI (prompt-grouped 5-fold CV AUC, 0.5 = indistinguishable), plus
      the grammar features that differ most between AI and human text
      (Cohen's d: difference in means, in pooled standard deviations)
@@ -59,7 +60,7 @@ PLAIN_NAMES = {
     "other_adv_sub": "other adverbial clauses (since, while...)",
     "adj_attr": "adjectives before nouns (a quiet room)",
     "adj_pred": "adjectives after verbs (the room was quiet)",
-    "mean_word_length": "average word length (letters)",
+    "mean_word_length": "average word length",
     "conjuncts": "linking adverbs (however, thus)",
     "downtoners": "downtoners (barely, slightly)",
     "amplifiers": "amplifiers (very, totally)",
@@ -123,10 +124,10 @@ def main():
     # A. Which model wrote it?
     rows, prints = [], []
     for name, cols in sets.items():
-        for cat in CATEGORIES:
+        for cat in CATEGORIES + ["pooled"]:
             pipe, used, _, _, _ = source_model(df, cat, cols, train_ids, test_ids, rows)
             rows[-1]["features"] = name
-            if name == "grammar only":
+            if name == "grammar only" and cat != "pooled":
                 prints += fingerprints(pipe, used, cat, name)
     a = pd.DataFrame(rows)
     print("\nA. Which model wrote it? (share guessed right; 0.20 = guessing)")
@@ -134,7 +135,7 @@ def main():
                          ("5-fold cross-validation", "cv_accuracy_mean")):
         table = a.pivot(index="features", columns="category", values=value)
         print(f"\n  {label}")
-        print(table.reindex(index=list(sets), columns=CATEGORIES).to_string())
+        print(table.reindex(index=list(sets), columns=CATEGORIES + ["pooled"]).to_string())
 
     print("\nGrammar features most typical of each model (weight; higher = more typical)")
     for (cat, model), g in pd.DataFrame(prints).groupby(["category", "model"]):
@@ -174,4 +175,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
