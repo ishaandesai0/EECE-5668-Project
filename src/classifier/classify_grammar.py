@@ -60,7 +60,7 @@ PLAIN_NAMES = {
     "other_adv_sub": "other adverbial clauses (since, while...)",
     "adj_attr": "adjectives before nouns (a quiet room)",
     "adj_pred": "adjectives after verbs (the room was quiet)",
-    "mean_word_length": "average word length",
+    "mean_word_length": "average word length (letters)",
     "conjuncts": "linking adverbs (however, thus)",
     "downtoners": "downtoners (barely, slightly)",
     "amplifiers": "amplifiers (very, totally)",
