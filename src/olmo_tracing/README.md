@@ -14,9 +14,7 @@ not *why*.
 
 The base model cannot follow a chat format, so it gets a plain request/response frame. We avoid
 `###` headers because they are markdown (they could prime the base model to write markdown, one of
-the features we measure) and a stop rule on `###` would cut off the model's own headers. A subset run
-with one frame for every stage, to check that stage differences are not format differences, is planned
-and not implemented yet (needs a `--scaffold-all` flag writing to separate labels).
+the features we measure) and a stop rule on `###` would cut off the model's own headers. `--scaffold-all` is the control for that: it runs sft, dpo and instruct with the base scaffold instead of their chat template (saved as `olmo2_<stage>_scaffold`; base already uses the scaffold, so it is skipped), to check that stage differences are not format differences. Use it with `--limit` for a subset.
 
 Sampling: temperature 1.0, top-p 1.0, top-k off, float16 (V100s have no bfloat16), `max_new_tokens`
 1500 by default (the API runs used a 4000-token cap). Output goes to
@@ -31,6 +29,8 @@ python src/olmo_tracing/generate.py --help
 python src/olmo_tracing/generate.py --stages base sft dpo instruct --limit 2 --k 1 --batch-size 6
 # gen 0: one generation per prompt per stage (1,200 answers)
 python src/olmo_tracing/generate.py --stages base sft dpo instruct --k 1 --batch-size 48
+# one-frame control: tuned stages with the base scaffold, first 30 prompts per category
+python src/olmo_tracing/generate.py --stages sft dpo instruct --scaffold-all --limit 30 --k 1 --batch-size 32
 ```
 
 `run_olmo.sbatch` is the full-run Slurm wrapper (`mkdir -p logs` first). To rerun one stage after

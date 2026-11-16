@@ -9,6 +9,9 @@ Prompting:
   sft / dpo / instruct  the model's chat template, prompt verbatim, no system prompt
   base                  a neutral scaffold "### Request ... ### Response" (no examples, so no human style
                         is injected), stopping when the model starts a new "###" section
+  --scaffold-all        control for the format confound: sft / dpo / instruct get the base scaffold instead of
+                        their chat template, saved as olmo2_<stage>_scaffold (base already uses the scaffold,
+                        so it is skipped; compare it with olmo2_base). Use with --limit for a subset
 Sampling matches the API runs as far as HF allows: temperature 1.0, top_p 1.0, top_k OFF (HF defaults
 to top_k=50), no repetition penalty.
 
@@ -20,6 +23,7 @@ Usage (repo root, on a GPU node, venv active):
   python src/olmo_tracing/generate.py --stages instruct --limit 2 --k 1 --batch-size 6    # smoke test
   python src/olmo_tracing/generate.py --stages instruct --limit 20 --k 1 --batch-size 64  # throughput
   python src/olmo_tracing/generate.py --stages base sft dpo instruct --k 5                # full run
+  python src/olmo_tracing/generate.py --stages sft dpo instruct --scaffold-all --limit 30 --k 1   # one-frame control
 """
 import argparse
 import json
@@ -163,12 +167,20 @@ def main():
     ap.add_argument("--batch-size", type=int, default=32)
     ap.add_argument("--max-new-tokens", type=int, default=1500)
     ap.add_argument("--dtype", default="float16", choices=["float16", "bfloat16", "float32"])
+    ap.add_argument("--scaffold-all", action="store_true",
+                    help="control: give sft/dpo/instruct the base scaffold instead of their chat template "
+                         "(saved as olmo2_<stage>_scaffold; base already uses it, so it is skipped)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
     prompts = load_prompts(args.limit)
     for stage in args.stages:
         cfg = STAGES[stage]
+        if args.scaffold_all:
+            if cfg["format"] == "scaffold":
+                print(f"[{stage}] already uses the scaffold: nothing to do (compare with {cfg['label']})")
+                continue
+            cfg = {**cfg, "label": cfg["label"] + "_scaffold", "format": "scaffold"}
         if args.dry_run:
             print(f"[{stage}] {len(pending(cfg['label'], prompts, args.k))} of {len(prompts) * args.k} "
                   f"generations to make ({cfg['repo']}, {cfg['format']} format)")
