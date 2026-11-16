@@ -55,8 +55,8 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - [x] Commit `src/classifier/classify.py`
 - [x] Grammatical features (`extract_biber.py`, `classify_grammar.py`); human-vs-AI uses the
       all-dashes column, not the true em dash (Stephany, Nov 3)
-- [ ] Midterm report (4 pages, NeurIPS template)
-- [ ] Midterm presentation: slides built; rehearse before Nov 9
+- [x] Midterm report (4 pages, NeurIPS template; submitted)
+- [x] Midterm presentation (presented)
 - [x] Team meeting (Nov 6): owners set; RQ2 base format = plain `Request:` / `Response:` frame
       (chat template for the tuned stages)
 - RQ2 head start: Explorer GPU environment works (V100s need the `cu126` PyTorch build).
@@ -71,7 +71,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
 ## Phase 3 — RQ2 setup + early runs (Nov 10 → Nov 15)
 
 - [x] Pull OLMo 2 base / SFT / DPO / instruct checkpoints (1B; cached on Explorer)
-- [ ] Run the 300 prompts through all 4 stages: gen 0 done; then k=5 and the one-frame control
+- [ ] Run the 300 prompts through all 4 stages: gen 0 done; k=5 next, then the one-frame control
 - [ ] Incorporate any midterm feedback into scope
 
 ## Phase 4 — RQ2 analysis (Nov 16 → Nov 22)
