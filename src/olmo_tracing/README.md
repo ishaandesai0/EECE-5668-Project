@@ -62,10 +62,16 @@ finished files are skipped.
 `truncated` flag and prints, per category: how many answers hit the token cap; the mean of each style feature
 per stage (with human text and the 5 assistants for reference, for all answers and for answers that ended
 naturally); and the stage-to-stage change as an effect size (Cohen's d, `*` = |d| >= 0.5). It also lists OLMo
-answers flagged as refusals, writes `results/tables/olmo_trace/stage_trace.csv` and two charts to
-`results/figures/` (matplotlib optional).
+answers flagged as refusals; compares the one-frame control (`olmo2_*_scaffold`) with the chat-template runs on
+the same prompts; and gives 95% bootstrap intervals for the key effect sizes (prompts resampled with all their
+generations, 2,000 resamples, seed 5668). It writes `stage_trace.csv`, `control.csv` and `bootstrap.csv` to
+`results/tables/olmo_trace/` and two charts to `results/figures/` (matplotlib optional).
 
-Known issues: base often does not end its answer (19% hit the cap in gen 0, mostly rambling; the `\nRequest:`
-stop string rarely fires), so use the natural-ending view when comparing base. Base also uses a different frame
-than the tuned stages. Sampling is pure (top-p 1.0, top-k off), which lets 1B text drift; changing it means
-rerunning all four stages.
+On Windows PowerShell, save the output with `| Out-File -Encoding utf8 trace.txt`; plain `>` writes UTF-16.
+
+Known issues: base often does not end its answer (about 20% hit the cap, mostly rambling; the `\nRequest:` stop
+string rarely fires), so use the natural-ending view when comparing base. The tuned stages on the plain frame do
+not ramble, so this is a base-model trait. Outside the control, base also uses a different frame than the tuned
+stages. Sampling is pure (top-p 1.0, top-k off), which lets 1B text drift; changing it means rerunning all four
+stages. Bootstrap intervals on sparse features (mostly zeros, small subsets) can be unreliable: if the estimate
+sits at the edge of its interval, trust the direction, not the width.

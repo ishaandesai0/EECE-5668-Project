@@ -1,8 +1,7 @@
 # Project Timeline
 
 Course meets Mondays. Key fixed dates: **midterm report + presentation — Mon Nov 9**
-(moved from Nov 2 — confirmed via TA, as of 10/20), **final report + presentation —
-Mon Dec 14**. Proposal (submitted 10/5) scoped RQ1 as the guaranteed midterm milestone,
+(moved from Nov 2 — confirmed via TA, as of 10/20), **final presentation — Mon Dec 7** (moved from Dec 14; partial results OK), **final report — Mon Dec 14**. Proposal (submitted 10/5) scoped RQ1 as the guaranteed midterm milestone,
 RQ2 as the core contribution, and RQ3's LoRA fine-tune as a stretch goal.
 
 Dates below are working targets, not hard deadlines except the two in bold.
@@ -59,9 +58,9 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - [x] Midterm presentation (presented)
 - [x] Team meeting (Nov 6): owners set; RQ2 base format = plain `Request:` / `Response:` frame
       (chat template for the tuned stages)
-- RQ2 head start: Explorer GPU environment works (V100s need the `cu126` PyTorch build).
-  Gen 0 done (1 generation per prompt per stage, 1,200 answers). Base hit the token cap in 19% of
-  answers (rambling), SFT 1%, DPO and Instruct 0. `--scaffold-all` control flag added (run after k=5). To do: decide top-p
+- RQ2: Explorer GPU environment works (V100s need the `cu126` PyTorch build). Done: gen 0, k=5 (five
+  answers per prompt per stage) and the one-frame control (`--scaffold-all`). Open: preference-data check
+  (chosen vs rejected), grammar features on the OLMo answers, top-p sensitivity run
 - Optional RQ1 extras if time: opener features (strongest fingerprints seen: "The first" /
   "The last", "Imagine you"), a larger unpaired human baseline for the word rankings
 
@@ -70,23 +69,28 @@ Dates below are working targets, not hard deadlines except the two in bold.
 ## Phase 3 — RQ2 setup + early runs (Nov 10 → Nov 15)
 
 - [x] Pull OLMo 2 base / SFT / DPO / instruct checkpoints (1B; cached on Explorer)
-- [ ] Run the 300 prompts through all 4 stages: gen 0 done; k=5 running, then the one-frame control
+- [x] Run the 300 prompts through all 4 stages: gen 0, k=5, and the one-frame control (30 prompts per category)
 - [ ] Incorporate any midterm feedback into scope
 
 ## Phase 4 — RQ2 analysis (Nov 16 → Nov 22)
 
-- [x] Apply RQ1's feature pipeline to the OLMo stage outputs (gen 0 via `stage_trace.py`; redo at k=5)
-- [ ] Identify which stage each feature first appears/sharpens at (first look below; confirm at k=5)
+- [x] Apply RQ1's feature pipeline to the OLMo stage outputs (`stage_trace.py`)
+- [x] Identify which stage each feature first appears/sharpens at (k=5 trace, control and intervals; see below)
 - [ ] Cross-check against Tülu 3 post-training data for overrepresentation (sample, not
       full-corpus scan — feasibility risk flagged in the proposal)
 
-## Thanksgiving week (Nov 23 → Nov 29) — buffer, expect reduced capacity
+## Thanksgiving week (Nov 23 → Nov 29) — reduced capacity; RQ3 setup (prompts, metric code)
 
 ## Phase 5 — RQ3 interventions (Nov 30 → Dec 6)
 
 - [ ] Prompting interventions: style instructions, human few-shot examples, verbalized sampling
 - [ ] If time allows: start LoRA fine-tune of a small open model (stretch — don't let it
       block the prompting-only results)
+
+- Presentation moved up a week: present RQ1 + RQ2 in full and RQ3 as partial results, full RQ3 in the report
+- [ ] Final presentation slides, due Mon Dec 7
+
+## **Mon Dec 7 — Final presentation**
 
 ## Phase 6 — RQ3 evaluation, consolidation + final report (Dec 7 → Dec 13)
 
@@ -97,7 +101,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - RQ3 + final report compressed into 2 weeks (was 3) to absorb the midterm date moving a
   week later — tightest part of the whole timeline, don't let Phase 5 slip
 
-## **Mon Dec 14 — Final report + presentation due**
+## **Mon Dec 14 — Final report due**
 
 ## Things to state in the report (limitations / deviations)
 
@@ -150,16 +154,26 @@ Dates below are working targets, not hard deadlines except the two in bold.
   human test split is small (~20 per category), so quote the CV AUC; dash features are collinear
   
 
-## RQ2 first look (gen 0: 1 answer per prompt, ~100 per category and stage; `stage_trace.py`)
+## RQ2 results so far (k=5: ~500 answers per category and stage, `stage_trace.py`; charts in `reports/figures/`)
 
-- Email format starts at SFT. Subject lines .01 -> .36 -> .72 -> .81 (base -> SFT -> DPO -> Instruct; the 5
-  assistants average .98); placeholders per 100 words .36 -> 1.68 -> 1.38 -> 1.39 (assistants 3.89)
-- The big step is DPO (SFT -> DPO). Dashes per 100 words in stories .17 -> 1.02 (human .12, assistants .36),
-  in Q&A .06 -> .34; bold per 100 words in email 0 -> 1.36, in Q&A 0 -> .57; story titles .03 -> .33;
-  length in email 111 -> 315 words, in stories 386 -> 623; Kobak style words in email 1.34 -> 2.57
-- DPO -> Instruct (RLVR): every change |d| < 0.5. Closing offers appear at no stage
-- Base hit the token cap in 19% of answers (Q&A 27%), SFT 1%, DPO and Instruct 0; SFT refused 4 of 300 prompts
-- Not reproduced: the assistants' uniform sentences and low hedging. OLMo's sentence-length spread stays
-  above human (1B text, weak punctuation), so no sentence-level claims
-- Caveats: base uses a different prompt frame than the tuned stages (base -> SFT mixes stage and format);
-  one generation per prompt, no significance tests; one small model
+- Email format. Subject lines .00 -> .28 -> .68 -> .67 (base -> SFT -> DPO -> Instruct; the 5 assistants average
+  .98): d +0.86 [0.74, 0.97] at SFT and +0.87 [0.70, 1.06] at DPO, so they build at both steps. Placeholders per
+  100 words .19 -> 1.37 -> 1.44 -> 1.51 (assistants 3.89) arrive at SFT (+0.60 [0.49, 0.72]) and are flat after
+- The big step is DPO (SFT -> DPO; d [95% CI over prompts]). Dashes per 100 words in stories .20 -> 1.03, d +1.71
+  [1.29, 2.17] (human .12, assistants .36), in Q&A .10 -> .33, d +0.65; bold in email .02 -> 1.29, d +1.36
+  [1.14, 1.61], in Q&A .01 -> .54, d +0.85; story titles .03 -> .36, d +0.90 [0.76, 1.03]; length d +1.2 to +1.6
+  (Q&A 202 -> 343 words, email 126 -> 306, stories 399 -> 622); Kobak style words in email 1.27 -> 2.74, d +0.98
+  [0.81, 1.15], in stories .55 -> .94, d +0.66
+- DPO -> Instruct (RLVR) adds no markers and slightly trims a few (Q&A length -0.45, story dashes -0.28, story
+  titles -0.22, Q&A bold -0.29; all intervals exclude 0). Closing offers appear at no stage
+- Token cap: base hit it in 20% of answers (Q&A 30%, email 17%, stories 14%), SFT 1.6%, DPO and Instruct 0. SFT
+  refuses about 1% of prompts ("I'm sorry, but I can't...")
+- Not reproduced: the assistants' uniform sentences and low hedging. OLMo's sentence-length spread stays above
+  human (1B text, weak punctuation), so no sentence-level claims
+- One-frame control (`--scaffold-all`: tuned stages on the base model's plain frame, same 30 prompts per category):
+  dashes, length, style words and subject lines survive (training effects); bold and story titles mostly need the
+  chat template (email bold d +1.44 [1.17, 1.82] on chat vs +0.47 [0.28, 0.72] plain; titles +1.04 vs -0.26).
+  Tuned stages on the plain frame never hit the token cap, so base's rambling is a base-model trait, not a frame effect
+- Caveats: one small model family, so descriptive (intervals are over prompts, not models or training runs);
+  base -> SFT outside the control still mixes stage and frame; control intervals are wide and unreliable on
+  sparse features (30 prompts per category)

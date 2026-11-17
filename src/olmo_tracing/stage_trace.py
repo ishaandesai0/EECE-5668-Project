@@ -11,6 +11,10 @@ Prints, per category (qa / email / story):
   3. stage-to-stage change in each feature, as an effect size (Cohen's d, in pooled standard
      deviations; * marks |d| >= 0.5): the transition with the big jump is where a feature appears
   4. OLMo answers that extract_features.py flagged exclude=1 (check for false refusals)
+  5. the one-frame control (if olmo2_*_scaffold rows exist): the same prompts with the tuned stages on the
+     base model's plain frame, and whether each stage-to-stage change survives it
+  6. 95% bootstrap intervals for the key effect sizes (prompts are resampled with all their generations, so the
+     interval reflects prompt-to-prompt variation; 2,000 resamples, seed 5668), for the main stages and the control
 Writes CSVs to results/tables/olmo_trace/ and, if matplotlib is installed, a chart to
 results/figures/olmo_stage_trace.png, plus a four-panel slide chart (olmo_stage_trace_slide.png).
 
@@ -81,6 +85,125 @@ def transitions(d):
     return pd.DataFrame(out)
 
 
+CTRL_FEATS = {"qa": ["n_words", "dash_per100", "bold_per100", "kobak_style_per100", "hedges_per100"],
+              "email": ["n_words", "dash_per100", "bold_per100", "kobak_style_per100", "has_subject_line",
+                        "placeholders_per100"],
+              "story": ["n_words", "dash_per100", "kobak_style_per100", "has_title"]}
+
+
+def control(d):
+    """Same prompts, tuned stages with their chat template vs the plain frame (generate.py --scaffold-all)."""
+    if not d.model.str.endswith("_scaffold").any():
+        return None
+    print("\n================ one-frame control: tuned stages on the base model's plain frame ================")
+    print("  (same prompts for every row; chat and base rows use all their generations of those prompts)")
+    saved = []
+    for cat in CATS:
+        c = d[d.category == cat]
+        ids = set(c[c.model.str.endswith("_scaffold")].prompt_id)
+        if not ids:
+            continue
+        c = c[c.prompt_id.isin(ids)]
+        feats = CTRL_FEATS[cat]
+        order = [("base", "olmo2_base")]
+        for name, m in (("SFT", "olmo2_sft"), ("DPO", "olmo2_dpo"), ("Instruct", "olmo2_instruct")):
+            order += [(f"{name} chat", m), (f"{name} plain frame", m + "_scaffold")]
+        rows = {}
+        for label, m in order:
+            x = c[c.model == m]
+            if len(x):
+                rows[label] = {**{f: x[f].mean() for f in feats}, "n": len(x), "cap %": 100 * x.truncated.mean()}
+        tab = pd.DataFrame(rows).T
+        print(f"\n  {cat}: {len(ids)} prompts")
+        print(tab.round(2).to_string())
+        steps = [("SFT->DPO chat", "olmo2_sft", "olmo2_dpo"), ("SFT->DPO plain", "olmo2_sft_scaffold", "olmo2_dpo_scaffold"),
+                 ("base->SFT chat", "olmo2_base", "olmo2_sft"), ("base->SFT plain", "olmo2_base", "olmo2_sft_scaffold"),
+                 ("DPO->Inst chat", "olmo2_dpo", "olmo2_instruct"), ("DPO->Inst plain", "olmo2_dpo_scaffold", "olmo2_instruct_scaffold")]
+        eff = pd.DataFrame({name: {f: cohens_d(c[c.model == a][f], c[c.model == b][f]) for f in feats}
+                            for name, a, b in steps})
+        fmt = lambda v: "" if pd.isna(v) else f"{v:+.2f}{'*' if abs(v) >= 0.5 else ''}"
+        print("\n  stage-to-stage change, chat vs plain frame (Cohen's d; * = |d| >= 0.5). Plain-frame columns "
+              "compare stages on the SAME frame; small samples, read as a rough check")
+        print((eff.round(2).map(fmt) if hasattr(eff, "map") else eff.round(2).applymap(fmt)).to_string())
+        saved += [tab.assign(category=cat, view="means").reset_index(names="row"),
+                  eff.assign(category=cat, view="effect sizes").reset_index(names="feature")]
+    return pd.concat(saved) if saved else None
+
+
+BOOT, SEED = 2000, 5668
+
+
+def prompt_stats(c, model, feat, pids):
+    """Per-prompt count, sum and sum of squares of one model's non-blank values (for fast bootstrap)."""
+    x = c[c.model == model][["prompt_id", feat]].dropna()
+    g = x.groupby("prompt_id")[feat].agg(n="count", s="sum", q=lambda v: float((v ** 2).sum())).reindex(pids).fillna(0.0)
+    return g.n.values.astype(float), g.s.values.astype(float), g.q.values.astype(float)
+
+
+def boot_d(c, a, b, feat, rng):
+    """Cohen's d (b minus a) and its 95% CI, resampling prompts. Returns (d, lo, hi) or None if undefined."""
+    pids = sorted(set(c[c.model == a].prompt_id) | set(c[c.model == b].prompt_id))
+    if len(pids) < 5:
+        return None
+    na, sa, qa = prompt_stats(c, a, feat, pids)
+    nb, sb, qb = prompt_stats(c, b, feat, pids)
+    W = rng.multinomial(len(pids), np.full(len(pids), 1.0 / len(pids)), size=BOOT).astype(float)
+    W = np.vstack([np.ones(len(pids)), W])                       # row 0 = the original sample
+
+    def d_of(W):
+        with np.errstate(divide="ignore", invalid="ignore"):
+            n1, s1, q1 = W @ na, W @ sa, W @ qa
+            n2, s2, q2 = W @ nb, W @ sb, W @ qb
+            v1 = (q1 - s1 ** 2 / n1) / (n1 - 1)
+            v2 = (q2 - s2 ** 2 / n2) / (n2 - 1)
+            pooled = np.sqrt(((n1 - 1) * v1 + (n2 - 1) * v2) / (n1 + n2 - 2))
+            return (s2 / n2 - s1 / n1) / pooled
+
+    d = d_of(W)
+    if not np.isfinite(d[0]):
+        return None
+    lo, hi = np.nanpercentile(d[1:], [2.5, 97.5])
+    return float(d[0]), float(lo), float(hi)
+
+
+def fmt_ci(r):
+    if r is None:
+        return ""
+    d, lo, hi = r
+    return f"{d:+.2f} [{lo:+.2f},{hi:+.2f}]" + (" ns" if lo < 0 < hi else "")
+
+
+def bootstrap_section(d):
+    """95% bootstrap intervals for the key stage-to-stage effect sizes, and for the control."""
+    rng = np.random.default_rng(SEED)
+    print("\n================ bootstrap intervals (Cohen's d [95% CI over prompts]; ns = interval includes 0) ================")
+    saved = []
+    steps = [("SFT->DPO", "olmo2_sft", "olmo2_dpo"), ("DPO->Instruct", "olmo2_dpo", "olmo2_instruct"),
+             ("base->SFT", "olmo2_base", "olmo2_sft")]
+    for cat in CATS:
+        c = d[d.category == cat]
+        res = {name: {f: boot_d(c, a, b, f, rng) for f in CTRL_FEATS[cat]} for name, a, b in steps}
+        print(f"\n  {cat} (all prompts, all generations)")
+        print(pd.DataFrame({k: {f: fmt_ci(v) for f, v in r.items()} for k, r in res.items()}).to_string())
+        saved += [dict(category=cat, view="main", transition=k, feature=f, d=v[0], lo=v[1], hi=v[2])
+                  for k, r in res.items() for f, v in r.items() if v]
+    if d.model.str.endswith("_scaffold").any():
+        print("\n  one-frame control: SFT->DPO on the chat template vs the plain frame (same prompts)")
+        for cat in CATS:
+            c = d[d.category == cat]
+            ids = set(c[c.model.str.endswith("_scaffold")].prompt_id)
+            if not ids:
+                continue
+            c = c[c.prompt_id.isin(ids)]
+            pairs = {"SFT->DPO chat": ("olmo2_sft", "olmo2_dpo"), "SFT->DPO plain": ("olmo2_sft_scaffold", "olmo2_dpo_scaffold")}
+            res = {k: {f: boot_d(c, a, b, f, rng) for f in CTRL_FEATS[cat]} for k, (a, b) in pairs.items()}
+            print(f"\n  {cat} ({len(ids)} prompts)")
+            print(pd.DataFrame({k: {f: fmt_ci(v) for f, v in r.items()} for k, r in res.items()}).to_string())
+            saved += [dict(category=cat, view="control", transition=k, feature=f, d=v[0], lo=v[1], hi=v[2])
+                      for k, r in res.items() for f, v in r.items() if v]
+    return pd.DataFrame(saved)
+
+
 def show(df, title):
     print(f"\n  {title}")
     print(df.round(2).to_string())
@@ -123,6 +246,14 @@ def main():
     txt = meta.set_index(KEYS).text
     for r in flagged.itertuples():
         print(f"  {SHORT[r.model]:8} {r.prompt_id:11} {txt.get((r.prompt_id, r.model, r.gen), '')[:90]!r}")
+
+    ctrl = control(d)
+    if ctrl is not None:
+        ctrl.to_csv(OUT / "control.csv", index=False)
+        print(f"\nsaved {OUT / 'control.csv'}")
+    boot = bootstrap_section(d)
+    boot.to_csv(OUT / "bootstrap.csv", index=False)
+    print(f"\nsaved {OUT / 'bootstrap.csv'}")
 
     try:
         import matplotlib
