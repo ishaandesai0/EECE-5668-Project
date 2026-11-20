@@ -29,6 +29,7 @@ over Thanksgiving. Final presentation Mon Dec 7, final report Mon Dec 14.
 4. `src/features/extract_features.py`, then `extract_biber.py` -> `results/tables/features.csv`, `biber_features.csv`
 5. `src/classifier/classify.py`, `classify_grammar.py` -> RQ1 results
 6. `src/olmo_tracing/stage_trace.py` -> RQ2 results (stage trace, control, intervals)
+7. `src/olmo_tracing/preference_check.py` -> RQ2 "why" (what the DPO preference data rewards)
 
 `data/raw_responses/` and `results/` are not committed; the raw responses are shared through the team Drive.
 
@@ -64,8 +65,8 @@ src/
                     See src/classifier/README.md
   olmo_tracing/    RQ2 — generate.py runs the same 300 prompts through OLMo 2 base/SFT/DPO/
                     Instruct (1B) on a GPU and writes the answers in collect.py's layout;
-                    run_olmo.sbatch is the Slurm wrapper; stage_trace.py compares the features
-                    across stages (plus the control and bootstrap intervals).
+                    run_olmo.sbatch is the Slurm wrapper; stage_trace.py compares the features across stages (plus the control and bootstrap intervals);
+                    preference_check.py tests what the DPO preference data rewards.
                     See src/olmo_tracing/README.md
   interventions/   RQ3 — prompting interventions + LoRA fine-tuning, Self-BLEU/Distinct-n,
                     LLM-as-judge pairwise eval

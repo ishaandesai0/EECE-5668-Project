@@ -75,3 +75,26 @@ not ramble, so this is a base-model trait. Outside the control, base also uses a
 stages. Sampling is pure (top-p 1.0, top-k off), which lets 1B text drift; changing it means rerunning all four
 stages. Bootstrap intervals on sparse features (mostly zeros, small subsets) can be unreliable: if the estimate
 sits at the edge of its interval, trust the direction, not the width.
+
+## Preference-data check
+
+`python src/olmo_tracing/preference_check.py [--n 40000] [--seed 5668] [--boot 500]` (repo root) asks whether the
+data used for OLMo 2 1B's DPO stage rewards the habits that appear at DPO. It samples chosen/rejected pairs,
+measures them with the same `extract()` features as the trace, and compares chosen with rejected: all pairs,
+length-matched pairs, within each generator model (fixed effects), pairs whose rejected answer is the SFT
+model's own, by source, and by a keyword guess at prompt type. It takes about two minutes and writes
+`results/tables/preference_check/preference_check.csv`. On Windows PowerShell, save text output with
+`| Out-File -Encoding utf8 pref_check.txt`.
+
+One-time download (about 1.3 GB, gitignored):
+```bash
+pip install huggingface_hub
+python -c "from huggingface_hub import snapshot_download; snapshot_download('allenai/olmo-2-0425-1b-preference-mix', repo_type='dataset', local_dir='.cache/olmo_pref', allow_patterns=['data/*','README.md'])"
+```
+
+Notes: chosen and rejected answers almost never come from the same model (about 0.01% of pairs), so "chosen" is
+confounded with "written by a stronger model"; the within-generator view is the control for that. `win` is the
+share of differing pairs where chosen is higher (more informative than d_z for mostly-zero features such as bold
+or dashes); a feature is "favored" only if the sign test survives Holm correction, win is at least 55%, and the
+mean points the same way. The preference labels very likely come from an LLM judge (not verified for this mix), so
+write "preferred in the training data". Results are correlational.

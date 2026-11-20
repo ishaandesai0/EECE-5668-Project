@@ -59,8 +59,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - [x] Team meeting (Nov 6): owners set; RQ2 base format = plain `Request:` / `Response:` frame
       (chat template for the tuned stages)
 - RQ2: Explorer GPU environment works (V100s need the `cu126` PyTorch build). Done: gen 0, k=5 (five
-  answers per prompt per stage) and the one-frame control (`--scaffold-all`). Open: preference-data check
-  (chosen vs rejected), grammar features on the OLMo answers, top-p sensitivity run
+  answers per prompt per stage) and the one-frame control (`--scaffold-all`). Preference-data check done (see below). Open: grammar features on the OLMo answers, top-p sensitivity run
 - Optional RQ1 extras if time: opener features (strongest fingerprints seen: "The first" /
   "The last", "Imagine you"), a larger unpaired human baseline for the word rankings
 
@@ -76,8 +75,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
 
 - [x] Apply RQ1's feature pipeline to the OLMo stage outputs (`stage_trace.py`)
 - [x] Identify which stage each feature first appears/sharpens at (k=5 trace, control and intervals; see below)
-- [ ] Cross-check against Tülu 3 post-training data for overrepresentation (sample, not
-      full-corpus scan — feasibility risk flagged in the proposal)
+- [x] Cross-check against the OLMo 2 1B preference data (36K-pair sample, not the full corpus; see below)
 
 ## Thanksgiving week (Nov 23 → Nov 29) — reduced capacity; RQ3 setup (prompts, metric code)
 
@@ -177,3 +175,26 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - Caveats: one small model family, so descriptive (intervals are over prompts, not models or training runs);
   base -> SFT outside the control still mixes stage and frame; control intervals are wide and unreliable on
   sparse features (30 prompts per category)
+
+## RQ2 preference-data check (`preference_check.py`; 36,215 pairs from allenai/olmo-2-0425-1b-preference-mix)
+
+- Question: does the DPO preference data reward the habits that jump at DPO? Chosen and rejected answers come from
+  23 different generator models (Qwen2.5, gemma-2, gpt-4, falcon, mpt, ...) and only ~0.01% of pairs share a model,
+  so "chosen" is confounded with "written by a stronger model". Controls: within-generator fixed effects (21 of 22
+  generators appear in both roles, 94% of answers), length-matched pairs, on-policy pairs (rejected = the SFT model's
+  own answer, n=1,867), and a keyword guess at prompt type (prompts are mostly general chat: 32,727 other, 2,067
+  explain, 1,050 story, 371 email)
+- Length: chosen is longer in 55% of pairs, and on-policy chosen averages 279 words vs the SFT model's own 223
+  (longer in 65% of pairs, d_z +0.18). Within a generator the shorter answer is slightly preferred (d_fe -0.05), so
+  the push looks like "write like the chosen models", not "longer is better"
+- Formatting: chosen has more bold (3.58 vs 2.31 per 100 words; more in 62% of differing pairs) and headers, but
+  within a generator the effect is ~0 (bold +0.00 [-0.01, +0.02]). Only email prompts show a small within-generator
+  bold preference (+0.11 [+0.04, +0.22], n=371)
+- Style words: small push, within generator +0.03 [+0.02, +0.04], on-policy +0.12 [+0.07, +0.17]
+- Dashes: not favored (chosen .38 vs rejected .89 per 100 words; within generator -0.02; story prompts -0.04
+  [-0.09, +0.06], ns). Chosen answers on story prompts average .17 dashes per 100 words, while the DPO model writes
+  ~1.0 in our stories, so the dash jump at DPO is not explained by this data. Hypothesis (untested): DPO amplifies
+  a habit beyond what the data shows. Closing offers are not favored either (within generator -0.03)
+- Caveats: 36K of 378K pairs; preference labels very likely come from an LLM judge (not verified for this mix);
+  the prompts are general chat, not our stories/emails; the prompt-type guess is crude; correlational, and effects
+  are small (quote effect sizes, not p-values)
