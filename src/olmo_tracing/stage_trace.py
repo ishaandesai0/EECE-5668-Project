@@ -18,8 +18,11 @@ Prints, per category (qa / email / story):
 Writes CSVs to results/tables/olmo_trace/ and, if matplotlib is installed, a chart to
 results/figures/olmo_stage_trace.png, plus a four-panel slide chart (olmo_stage_trace_slide.png).
 
-Usage (repo root):  python src/olmo_tracing/stage_trace.py
+Usage (repo root):  python src/olmo_tracing/stage_trace.py [--size 1b|7b|13b]
+--size picks which OLMo 2 size to analyse (default 1b); other sizes write to results/tables/olmo_trace/<size>/
+and results/figures/olmo_stage_trace_<size>.png, and are read from the olmo2_<size>_<stage> labels.
 """
+import argparse
 import json
 import re
 from pathlib import Path
@@ -209,9 +212,28 @@ def show(df, title):
     print(df.round(2).to_string())
 
 
+def select_size(frame, size):
+    """Keep one OLMo size and rename its labels to the 1B-style names the rest of the script uses."""
+    sized = frame.model.str.match(r"^olmo2_(7b|13b|32b)_")
+    if size == "1b":
+        return frame[~sized]
+    keep = ~frame.model.str.startswith("olmo2_") | frame.model.str.startswith(f"olmo2_{size}_")
+    out = frame[keep].copy()
+    out["model"] = out.model.str.replace(f"olmo2_{size}_", "olmo2_", regex=False)
+    return out
+
+
 def main():
-    df = pd.read_csv(FEATURES)
-    meta = load_meta()
+    global OUT, FIG, FIG_SLIDE
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--size", default="1b", choices=["1b", "7b", "13b"], help="OLMo 2 size to analyse (default 1b)")
+    args = ap.parse_args()
+    if args.size != "1b":
+        OUT = OUT / args.size
+        FIG = FIG.with_name(f"olmo_stage_trace_{args.size}.png")
+        FIG_SLIDE = FIG_SLIDE.with_name(f"olmo_stage_trace_slide_{args.size}.png")
+    df = select_size(pd.read_csv(FEATURES), args.size)
+    meta = select_size(load_meta(), args.size)
     if meta.empty or not df.model.isin(STAGES).any():
         raise SystemExit("No olmo2_* rows found: run generate.py, copy the answers to data/raw_responses, "
                          "then run extract_features.py.")

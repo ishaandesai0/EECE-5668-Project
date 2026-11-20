@@ -24,6 +24,12 @@ Usage (repo root, on a GPU node, venv active):
   python src/olmo_tracing/generate.py --stages instruct --limit 20 --k 1 --batch-size 64  # throughput
   python src/olmo_tracing/generate.py --stages base sft dpo instruct --k 5                # full run
   python src/olmo_tracing/generate.py --stages sft dpo instruct --scaffold-all --limit 30 --k 1   # one-frame control
+  python src/olmo_tracing/generate.py --size 7b --stages instruct --limit 20 --k 1 --batch-size 8  # 7B benchmark
+
+--size picks the OLMo 2 model size (1b is the default and keeps the original olmo2_<stage> labels; 7b and 13b are
+saved as olmo2_7b_<stage> and olmo2_13b_<stage>). Bigger models need a smaller batch: the weights take about 15 GB
+(7B) in float16 and every answer in a batch adds attention memory, so on a 32 GB V100 use about 8 for 7B; the
+default is 32 for 1b, 8 for 7b and 4 for 13b (13B needs a bigger GPU than a V100).
 """
 import argparse
 import json
@@ -36,12 +42,24 @@ from pathlib import Path
 PROMPTS = Path("data/prompts/prompts.jsonl")
 OUT_DIR = Path("data/raw_responses")
 
-STAGES = {
-    "base":     {"label": "olmo2_base",     "repo": "allenai/OLMo-2-0425-1B",          "format": "scaffold"},
-    "sft":      {"label": "olmo2_sft",      "repo": "allenai/OLMo-2-0425-1B-SFT",      "format": "chat"},
-    "dpo":      {"label": "olmo2_dpo",      "repo": "allenai/OLMo-2-0425-1B-DPO",      "format": "chat"},
-    "instruct": {"label": "olmo2_instruct", "repo": "allenai/OLMo-2-0425-1B-Instruct", "format": "chat"},
+FORMATS = {"base": "scaffold", "sft": "chat", "dpo": "chat", "instruct": "chat"}
+SIZE_REPOS = {   # size: (label prefix, {stage: Hugging Face repo})
+    "1b":  ("olmo2",     {"base": "allenai/OLMo-2-0425-1B", "sft": "allenai/OLMo-2-0425-1B-SFT",
+                          "dpo": "allenai/OLMo-2-0425-1B-DPO", "instruct": "allenai/OLMo-2-0425-1B-Instruct"}),
+    "7b":  ("olmo2_7b",  {"base": "allenai/OLMo-2-1124-7B", "sft": "allenai/OLMo-2-1124-7B-SFT",
+                          "dpo": "allenai/OLMo-2-1124-7B-DPO", "instruct": "allenai/OLMo-2-1124-7B-Instruct"}),
+    "13b": ("olmo2_13b", {"base": "allenai/OLMo-2-1124-13B", "sft": "allenai/OLMo-2-1124-13B-SFT",
+                          "dpo": "allenai/OLMo-2-1124-13B-DPO", "instruct": "allenai/OLMo-2-1124-13B-Instruct"}),
 }
+DEFAULT_BATCH = {"1b": 32, "7b": 8, "13b": 4}
+
+
+def make_stages(size):
+    prefix, repos = SIZE_REPOS[size]
+    return {st: {"label": f"{prefix}_{st}", "repo": repo, "format": FORMATS[st]} for st, repo in repos.items()}
+
+
+STAGES = make_stages("1b")
 TEMPERATURE = 1.0
 SCAFFOLD = "Request:\n{prompt}\n\nResponse:\n"
 STOP = "\nRequest:"
@@ -164,7 +182,8 @@ def main():
     ap.add_argument("--stages", nargs="+", choices=list(STAGES), default=list(STAGES))
     ap.add_argument("--k", type=int, default=5)
     ap.add_argument("--limit", type=int, help="only the first N prompts of each category")
-    ap.add_argument("--batch-size", type=int, default=32)
+    ap.add_argument("--size", default="1b", choices=list(SIZE_REPOS), help="OLMo 2 model size (default 1b)")
+    ap.add_argument("--batch-size", type=int, help="default depends on --size (32 for 1b, 8 for 7b, 4 for 13b)")
     ap.add_argument("--max-new-tokens", type=int, default=1500)
     ap.add_argument("--dtype", default="float16", choices=["float16", "bfloat16", "float32"])
     ap.add_argument("--scaffold-all", action="store_true",
@@ -174,8 +193,10 @@ def main():
     args = ap.parse_args()
 
     prompts = load_prompts(args.limit)
+    stages = make_stages(args.size)
+    batch_size = args.batch_size or DEFAULT_BATCH[args.size]
     for stage in args.stages:
-        cfg = STAGES[stage]
+        cfg = stages[stage]
         if args.scaffold_all:
             if cfg["format"] == "scaffold":
                 print(f"[{stage}] already uses the scaffold: nothing to do (compare with {cfg['label']})")
@@ -186,7 +207,7 @@ def main():
                   f"generations to make ({cfg['repo']}, {cfg['format']} format)")
             continue
         gen = make_generator(cfg, args.dtype, args.max_new_tokens)
-        run_stage(stage, cfg, prompts, args.k, args.batch_size, gen, args.max_new_tokens, args.dtype)
+        run_stage(stage, cfg, prompts, args.k, batch_size, gen, args.max_new_tokens, args.dtype)
         del gen
         try:
             import gc, torch
