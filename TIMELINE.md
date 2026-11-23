@@ -235,3 +235,16 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - Caveats: as for 7B (one answer per prompt, no control, bfloat16 vs float16 at 1B); the sizes also differ in release
   and post-training recipe (1B: OLMo-2-0425, 7B/13B: OLMo-2-1124), so differences between sizes are not purely size
   effects
+
+## RQ2 AI-likeness by stage (`ai_likeness.py`; the RQ1 human-vs-AI classifier applied to the OLMo answers)
+
+- Same features and pipeline as RQ1, trained on the humans and the five assistants; it reproduces the held-out AUC
+  (Q&A .90, email .89, stories .73). Each OLMo answer gets P(AI); humans score .26 / .27 / .44 and the assistants
+  .75 / .76 / .59 (Q&A / email / stories, held out)
+- Email rises step by step: 1B base .33, SFT .45, DPO .64, RLVR .65; 7B .41 -> .71; 13B .31 -> .77 (share classified AI
+  87% vs 82% for the assistants)
+- Q&A and stories do not rise: every stage and size scores .27-.43, below the assistants and closer to humans. The
+  stage changes add up to an assistant-like profile only for email; this fits OLMo keeping long sentences and
+  gaining hedges, which the assistants do not
+- Caveats: the classifier learned the five assistants, so the score is relative (stage against stage); story
+  separation is weak (AUC .73); we did not check which features drive the scores

@@ -112,3 +112,11 @@ only fits a batch of about 8, while an H200 (`--gres=gpu:h200:1 --dtype bfloat16
 every job that loads them; the 1B checkpoints stay in the default cache. 13B (about 130 GB of checkpoints) ran as four
 one-stage jobs on `gpu-short` (about 30 minutes of wall time; the partition runs two of your jobs at a time, so the other
 two wait with `QOSMaxJobsPerUserLimit`).
+
+## AI-likeness by stage
+
+`python src/olmo_tracing/ai_likeness.py` (repo root) applies the RQ1 human-vs-AI classifier (`classify.py`: same
+features a human reference can show, same pipeline) to the OLMo answers at every stage and size. It is trained on the
+human references and the five assistants of each category; their own scores are out-of-fold, and the first line per
+category prints the held-out AUC as a check against the RQ1 numbers. It writes
+`results/tables/olmo_trace/ai_likeness.csv`. The score is relative (stage against stage), not a quality measure.
