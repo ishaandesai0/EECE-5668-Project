@@ -59,7 +59,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - [x] Team meeting (Nov 6): owners set; RQ2 base format = plain `Request:` / `Response:` frame
       (chat template for the tuned stages)
 - RQ2: Explorer GPU environment works (V100s need the `cu126` PyTorch build). Done: gen 0, k=5 (five
-  answers per prompt per stage) and the one-frame control (`--scaffold-all`). Preference-data check done (see below). Open: grammar features on the OLMo answers, top-p sensitivity run
+  answers per prompt per stage) and the one-frame control (`--scaffold-all`). Preference-data check done (see below). 7B size check done (see below). Open: grammar features on the OLMo answers, top-p sensitivity run, optional 13B
 - Optional RQ1 extras if time: opener features (strongest fingerprints seen: "The first" /
   "The last", "Imagine you"), a larger unpaired human baseline for the word rankings
 
@@ -198,3 +198,21 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - Caveats: 36K of 378K pairs; preference labels very likely come from an LLM judge (not verified for this mix);
   the prompts are general chat, not our stories/emails; the prompt-type guess is crude; correlational, and effects
   are small (quote effect sizes, not p-values)
+
+## RQ2 size check: OLMo 2 7B (one pass, `generate.py --size 7b`, bfloat16; ~100 answers per category and stage)
+
+- Run on an H200 in 26 minutes (all four stages, 300 prompts); `stage_trace.py --size 7b` analyses it. Chart: 1B vs 7B
+  in `reports/figures/`
+- The 1B pattern replicates at 7B (SFT -> DPO, d [95% CI]): length in Q&A +1.49 [1.16, 1.90], email +1.50 [1.26, 1.80],
+  stories +2.11 [1.81, 2.49]; dashes in stories +1.86 [1.48, 2.34] (.14 -> .87 per 100 words) and Q&A +0.90 [0.65, 1.17],
+  none in email; bold in email +1.12 [0.72, 1.56] and Q&A +0.83 [0.61, 1.10]; Kobak words in email +0.70 [0.49, 0.96]
+  and stories +0.49 [0.21, 0.84]
+- Email scaffolding is cleaner at 7B: subject lines .00 -> .61 -> 1.00 -> 1.00 (1B: .00 -> .28 -> .68 -> .67), arriving
+  at SFT (+1.75 [1.45, 2.14]) and again at DPO (+1.13 [0.92, 1.35]); placeholders arrive at SFT (+0.72 [0.54, 1.17])
+- Smaller at 7B: story titles (DPO .13 vs .36 at 1B; d +0.28 [0.07, 0.50])
+- DPO -> Instruct again adds no markers and trims length (Q&A -0.22, email -0.38, stories -0.32); closing offers
+  appear at no stage
+- Less off-task: base hit the token cap in 13% of answers (1B: 20%; Q&A 23%, email 9%, stories 7%), while SFT, DPO and
+  Instruct never did (SFT at 1B: 1.6%); one answer flagged as a refusal, a false positive
+- Caveats: one answer per prompt (wider intervals than the 1B k=5 results), no control run at 7B, bfloat16 vs float16
+  at 1B; the comparison is a robustness check within one model family

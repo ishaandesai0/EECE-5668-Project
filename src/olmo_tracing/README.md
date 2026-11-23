@@ -98,3 +98,15 @@ share of differing pairs where chosen is higher (more informative than d_z for m
 or dashes); a feature is "favored" only if the sign test survives Holm correction, win is at least 55%, and the
 mean points the same way. The preference labels very likely come from an LLM judge (not verified for this mix), so
 write "preferred in the training data". Results are correlational.
+
+## Larger sizes (`--size`)
+
+`generate.py --size 7b` (or `13b`) runs the same prompts through the OLMo 2 7B/13B checkpoints (labels
+`olmo2_7b_<stage>`; default batch size 32 for 1b, 8 for 7b, 4 for 13b), and `stage_trace.py --size 7b` analyses them
+(outputs in `results/tables/olmo_trace/7b/` and `results/figures/olmo_stage_trace_7b.png`).
+
+On Explorer, 7B wants a big GPU: the checkpoints are 15 GB each (the 7B base is 29 GB, stored in fp32), so a V100
+only fits a batch of about 8, while an H200 (`--gres=gpu:h200:1 --dtype bfloat16 --batch-size 32`, partition `gpu` or
+`gpu-short`) ran a full four-stage pass of all 300 prompts in 26 minutes. Download the checkpoints (about 73 GB for
+7B) to `/scratch/$USER/hf` in a batch job with `HF_HUB_DISABLE_XET=1`, and set `export HF_HOME=/scratch/$USER/hf` in
+every job that loads them; the 1B checkpoints stay in the default cache.
