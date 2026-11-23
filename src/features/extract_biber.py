@@ -4,6 +4,7 @@ Separate from extract_features.py because parsing is slow (about 20-45 min
 for all texts). Uses the same texts and the same framing removal, so rows
 match features.csv on prompt_id, model and gen.
 """
+import argparse
 import re
 import time
 from pathlib import Path
@@ -15,6 +16,7 @@ import spacy
 from extract_features import get_words, load_texts, strip_extras
 
 OUTPUT = Path("results/tables/biber_features.csv")
+OUTPUT_OLMO = Path("results/tables/biber_features_olmo.csv")
 LIMIT = None  # number of texts to run; set to None for all texts
 
 # pybiber counts per 1,000 tokens; we divide by 10 to get per 100 tokens.
@@ -36,10 +38,15 @@ def plain_text(text):
     return BOLD_MARKUP.sub("", text)
 
 
-def build_corpus():
-    """One row per text: an ID that encodes who wrote it, and plain text."""
+def build_corpus(olmo_only=False):
+    """One row per text: an ID that encodes who wrote it, and plain text.
+    olmo_only=True keeps only the OLMo answers (RQ2); False keeps only
+    the human and assistant texts (RQ1)."""
     rows = []
     for item in load_texts():
+        is_olmo = item["model"].startswith("olmo2_")
+        if is_olmo != olmo_only:
+            continue
         text, _, _, _ = strip_extras(item["text"], item["category"])
         text = plain_text(text)
         if not get_words(text):
@@ -50,7 +57,13 @@ def build_corpus():
 
 
 def main():
-    corpus = build_corpus()
+    parser = argparse.ArgumentParser(description="Biber grammatical features via spaCy + pybiber.")
+    parser.add_argument("--olmo", action="store_true",
+                        help="parse only the OLMo answers into biber_features_olmo.csv")
+    args = parser.parse_args()
+    output = OUTPUT_OLMO if args.olmo else OUTPUT
+
+    corpus = build_corpus(olmo_only=args.olmo)
     print(f"Parsing {len(corpus)} texts...")
     nlp = spacy.load("en_core_web_sm")
 
@@ -72,8 +85,8 @@ def main():
     first = ["prompt_id", "model", "gen"]
     features = features.select(first + [c for c in features.columns if c not in first])
 
-    features.write_csv(OUTPUT)
-    print(f"Wrote {len(features)} rows, {len(features.columns) - 3} features to {OUTPUT}")
+    features.write_csv(output)
+    print(f"Wrote {len(features)} rows, {len(features.columns) - 3} features to {output}")
 
 
 if __name__ == "__main__":
