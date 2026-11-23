@@ -59,7 +59,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - [x] Team meeting (Nov 6): owners set; RQ2 base format = plain `Request:` / `Response:` frame
       (chat template for the tuned stages)
 - RQ2: Explorer GPU environment works (V100s need the `cu126` PyTorch build). Done: gen 0, k=5 (five
-  answers per prompt per stage) and the one-frame control (`--scaffold-all`). Preference-data check done (see below). 7B size check done (see below). Open: grammar features on the OLMo answers, top-p sensitivity run, optional 13B
+  answers per prompt per stage) and the one-frame control (`--scaffold-all`). Preference-data check done (see below). 7B and 13B size checks done (see below). Open: grammar features on the OLMo answers, top-p sensitivity run
 - Optional RQ1 extras if time: opener features (strongest fingerprints seen: "The first" /
   "The last", "Imagine you"), a larger unpaired human baseline for the word rankings
 
@@ -216,3 +216,22 @@ Dates below are working targets, not hard deadlines except the two in bold.
   Instruct never did (SFT at 1B: 1.6%); one answer flagged as a refusal, a false positive
 - Caveats: one answer per prompt (wider intervals than the 1B k=5 results), no control run at 7B, bfloat16 vs float16
   at 1B; the comparison is a robustness check within one model family
+
+## RQ2 size check: OLMo 2 13B (one pass like 7B, `generate.py --size 13b`, bfloat16, H200; ~100 answers per category and stage)
+
+- Four one-stage jobs on gpu-short, about 30 minutes of wall time. The three sizes are compared in the chart
+  `reports/figures/rq2_by_size.png`
+- The pattern holds at 13B (SFT -> DPO, d [95% CI]): length in Q&A +1.36 [1.08, 1.71], email +1.68 [1.39, 2.05],
+  stories +1.27 [1.02, 1.57]; bold in email +1.24 [0.99, 1.54] and Q&A +0.84 [0.65, 1.04]; Kobak words in email
+  +0.85 [0.62, 1.10] and stories +0.90 [0.67, 1.17]; subject lines .02 -> .58 -> 1.00 -> 1.00 (+1.54 at SFT, +1.20 at
+  DPO); placeholders at SFT (+1.00) and again at DPO (+0.73)
+- Weaker at larger sizes: the dash jump in stories (.17 -> .64 per 100 words, d +1.26 [0.87, 1.73]; 7B +1.86
+  [1.48, 2.34]; 1B +1.71 [1.29, 2.17]) and in Q&A (+0.35 [0.07, 0.66]), and story titles are rarer (.14 at DPO vs .36
+  at 1B). Cleaner at 7B and 13B: email subject lines reach 100% at DPO (1B: 68%)
+- DPO -> Instruct: no large changes (all |d| <= 0.35); trims length by about 0.2 SD, with small rises in email style
+  words (+0.29) and Q&A bold (+0.22). Closing offers appear at no stage
+- Base still rambles: it hit the token cap in 13% of answers (Q&A 31%, email 3%, stories 6%), the same as 7B (13%) and
+  below 1B (20%), so size does not remove it; SFT, DPO and Instruct almost never did (1 of 896)
+- Caveats: as for 7B (one answer per prompt, no control, bfloat16 vs float16 at 1B); the sizes also differ in release
+  and post-training recipe (1B: OLMo-2-0425, 7B/13B: OLMo-2-1124), so differences between sizes are not purely size
+  effects

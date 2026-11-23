@@ -109,4 +109,6 @@ On Explorer, 7B wants a big GPU: the checkpoints are 15 GB each (the 7B base is 
 only fits a batch of about 8, while an H200 (`--gres=gpu:h200:1 --dtype bfloat16 --batch-size 32`, partition `gpu` or
 `gpu-short`) ran a full four-stage pass of all 300 prompts in 26 minutes. Download the checkpoints (about 73 GB for
 7B) to `/scratch/$USER/hf` in a batch job with `HF_HUB_DISABLE_XET=1`, and set `export HF_HOME=/scratch/$USER/hf` in
-every job that loads them; the 1B checkpoints stay in the default cache.
+every job that loads them; the 1B checkpoints stay in the default cache. 13B (about 130 GB of checkpoints) ran as four
+one-stage jobs on `gpu-short` (about 30 minutes of wall time; the partition runs two of your jobs at a time, so the other
+two wait with `QOSMaxJobsPerUserLimit`).
