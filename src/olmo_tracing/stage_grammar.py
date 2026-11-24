@@ -13,7 +13,21 @@ from stage_trace import CATS, KEYS, SHORT, STAGES, load_meta, select_size
 
 BIBER = Path("results/tables/biber_features_olmo.csv")
 FEATURES = Path("results/tables/features.csv")
-
+# Chosen before looking at OLMo results: the RQ1 grammar fingerprints (midterm report)
+# plus the features Reinhart et al. (2025) found most overused by instruction-tuned models.
+FOCUS = [
+    "f_25_present_participle",      # -ing clauses
+    "f_14_nominalizations",
+    "f_19_be_main_verb",
+    "f_40_adj_attr",
+    "f_01_past_tense",
+    "f_03_present_tense",
+    "f_44_mean_word_length",
+    "f_49_emphatics",
+    "f_10_demonstrative_pronoun",
+    "f_51_demonstratives",
+    "f_07_second_person_pronouns",
+]
 
 def load_data(size):
     """One row per usable OLMo answer: grammar features plus category, exclude and truncated."""
