@@ -9,11 +9,14 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.stats import false_discovery_control, wilcoxon
 
 from stage_trace import CATS, KEYS, SEED, SHORT, STAGES, boot_d, load_meta, select_size
 
 BIBER = Path("results/tables/biber_features_olmo.csv")
 FEATURES = Path("results/tables/features.csv")
+OUT = Path("results/tables/olmo_trace/grammar")
+ALPHA = 0.05  # false discovery rate for the Benjamini-Hochberg correction
 
 # Chosen before looking at OLMo results: the RQ1 grammar fingerprints (midterm report)
 # plus the features Reinhart et al. (2025) found most overused by instruction-tuned models.
@@ -51,9 +54,22 @@ def grammar_columns(d):
     return [c for c in d.columns if c.startswith("f_")]
 
 
+def paired_p(c, a, b, feat):
+    """Wilcoxon signed-rank p-value comparing stage a and stage b on the same prompts.
+    Each prompt's answers are averaged first, so a prompt counts once per stage."""
+    pa = c[c.model == a].groupby("prompt_id")[feat].mean()
+    pb = c[c.model == b].groupby("prompt_id")[feat].mean()
+    pair = pd.concat([pa, pb], axis=1, join="inner").dropna()
+    diff = pair.iloc[:, 1] - pair.iloc[:, 0]
+    if len(pair) < 5 or (diff != 0).sum() == 0:
+        return 1.0
+    return float(wilcoxon(pair.iloc[:, 0], pair.iloc[:, 1]).pvalue)
+
+
 def effect_sizes(d):
-    """Cohen's d (later stage minus earlier) with a 95% bootstrap interval over prompts,
-    for every category, stage transition and grammar feature."""
+    """Cohen's d (later stage minus earlier) with a 95% bootstrap interval over prompts, a paired
+    Wilcoxon p-value, and a Benjamini-Hochberg q-value, for every category, stage transition and
+    grammar feature."""
     rng = np.random.default_rng(SEED)
     rows = []
     for cat in CATS:
@@ -65,8 +81,17 @@ def effect_sizes(d):
                     continue
                 rows.append({"category": cat, "transition": f"{SHORT[a]}->{SHORT[b]}",
                              "feature": feat, "d": r[0], "lo": r[1], "hi": r[2],
-                             "focus": feat in FOCUS})
-    return pd.DataFrame(rows)
+                             "p": paired_p(c, a, b, feat), "focus": feat in FOCUS})
+    effects = pd.DataFrame(rows)
+    effects["q"] = false_discovery_control(effects.p)
+    effects["significant"] = effects.q < ALPHA
+    return effects
+
+
+def fmt(row):
+    """d and its interval as text, with * when it survives the correction."""
+    star = "*" if row.significant else ""
+    return f"{row.d:+.2f} [{row.lo:+.2f}, {row.hi:+.2f}]{star}"
 
 
 def main():
@@ -82,10 +107,20 @@ def main():
     print(d.groupby(["category", "model"]).size().unstack().reindex(columns=STAGES).rename(columns=SHORT))
 
     effects = effect_sizes(d)
-    focus = effects[effects.focus]
-    print("\nFocus features: Cohen's d by stage transition")
-    print(focus.pivot_table(index=["category", "feature"], columns="transition", values="d")
-          .reindex(columns=STEP_NAMES).round(2))
+    OUT.mkdir(parents=True, exist_ok=True)
+    effects.to_csv(OUT / f"grammar_effects_{args.size}.csv", index=False)
+
+    focus = effects[effects.focus].copy()
+    focus["cell"] = focus.apply(fmt, axis=1)
+    print("\nFocus features: Cohen's d [95% interval], * = survives Benjamini-Hochberg (q < 0.05)")
+    print(focus.pivot_table(index=["category", "feature"], columns="transition", values="cell",
+                            aggfunc="first").reindex(columns=STEP_NAMES))
+
+    tested = effects.groupby(["category", "transition"]).size().unstack().reindex(columns=STEP_NAMES)
+    found = effects[effects.significant].groupby(["category", "transition"]).size().unstack()
+    found = found.reindex(index=tested.index, columns=STEP_NAMES).fillna(0).astype(int)
+    print(f"\nAll features: number that survive the correction (out of {int(tested.max().max())} tested)")
+    print(found)
 
 
 if __name__ == "__main__":
