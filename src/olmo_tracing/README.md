@@ -120,3 +120,44 @@ features a human reference can show, same pipeline) to the OLMo answers at every
 human references and the five assistants of each category; their own scores are out-of-fold, and the first line per
 category prints the held-out AUC as a check against the RQ1 numbers. It writes
 `results/tables/olmo_trace/ai_likeness.csv`. The score is relative (stage against stage), not a quality measure.
+
+## Grammar trace (`stage_grammar.py`, `plot_grammar.py`)
+
+Traces the 66 Biber grammatical features (see `src/features/README.md`) across the four stages. Run from the repo
+root, after `python src/features/extract_biber.py --olmo` (about 1.5 hours for all three sizes) and
+`python src/features/extract_features.py` (supplies category, exclude and n_words):
+
+```bash
+python src/olmo_tracing/stage_grammar.py --size 7b   # also --size 1b and --size 13b
+python src/olmo_tracing/plot_grammar.py              # after all three sizes have run
+```
+
+- Effect sizes: Cohen's d for every feature, category and transition, with 95% bootstrap intervals over prompts
+  (`boot_d` from `stage_trace.py`, seed 5668, so the method matches the style trace).
+- Significance: each prompt's answers are averaged per stage, compared with a paired Wilcoxon test, and all tests for
+  a size are corrected with Benjamini-Hochberg (significant = q < 0.05).
+- Focus features: 11 features fixed before any OLMo results (`FOCUS`): the RQ1 grammar fingerprints and AI-vs-human
+  differences, plus the features Reinhart et al. (2025) found most overused by instruction-tuned models.
+- Robustness (focus features): recomputed on length-matched prompts (the two stages' answers within 30% of each
+  other's length, as in RQ1) and on answers that ended naturally.
+- Outputs: `results/tables/olmo_trace/grammar/grammar_effects_<size>.csv` (all features: d, interval, p, q,
+  significant, focus) and `grammar_robustness_<size>.csv`; figures `rq2_grammar_trajectory`, `rq2_grammar_heatmap`
+  and `rq2_grammar_sft_dpo` in `results/figures/` (PNG for slides, PDF for the report). Final copies are in
+  `reports/tables/rq2_grammar/` and `reports/figures/`.
+- Notes: 7B and 13B are the main evidence (the parser is less reliable on 1B text); 1B k=5 is the check. Base -> SFT
+  mixes training stage and prompt frame (the control exists only at 1B), and 1B comes from a different release than
+  7B/13B.
+
+## On-task audit (`sample_audit.py`)
+
+Checks whether OLMo answers do what the prompt asked. Draws 5 answers per size x stage x category (1B and 7B, 120
+total, seed 5668), shuffles them, and hides the size and stage:
+
+```bash
+python src/olmo_tracing/sample_audit.py              # writes audit_blind.csv (to label) and audit_key.csv
+python src/olmo_tracing/sample_audit.py --summarize  # after audit_labeled.csv is saved
+```
+
+Labels: **on** (does the task in the requested form), **partly** (right topic or form but drifts, rambles, repeats or
+breaks off), **off** (wrong form or topic, garbled, continues the prompt, or meta-text). Files are in
+`results/tables/olmo_trace/audit/`. Labels came from two independent LLM passes, with disagreements decided by an author.

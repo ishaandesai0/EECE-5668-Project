@@ -56,6 +56,11 @@ be a small human-only signal for a classifier).
 Run once from the repo root (about 20-45 minutes on a laptop):
 `python src/features/extract_biber.py` → `results/tables/biber_features.csv`
 
+For RQ2, parse only the OLMo answers (about 1.5 hours for all three sizes):
+`python src/features/extract_biber.py --olmo` → `results/tables/biber_features_olmo.csv`
+The default run skips the OLMo folders, so the RQ1 file stays human + assistant texts only.
+Use `python -u` in Git Bash to see progress messages as they happen.
+
 - 66 of the 67 grammatical features of Biber (1988), as used by Reinhart et al. (2025),
   counted by pybiber on spaCy's `en_core_web_sm` (3.8.0) parse. One row per text,
   matching `features.csv` on `prompt_id`, `model` and `gen`.
