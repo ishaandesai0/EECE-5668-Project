@@ -248,3 +248,30 @@ Dates below are working targets, not hard deadlines except the two in bold.
   gaining hedges, which the assistants do not
 - Caveats: the classifier learned the five assistants, so the score is relative (stage against stage); story
   separation is weak (AUC .73); we did not check which features drive the scores
+
+## RQ2 grammar trace (Stephany; `stage_grammar.py`, `plot_grammar.py`; 66 Biber features; 1B k=5, 7B and 13B one pass)
+
+- DPO is where grammar shifts, at all three sizes. Stories, features significant after Benjamini-Hochberg (of 66) at
+  base -> SFT / SFT -> DPO / DPO -> Instruct: 1B 29 / 51 / 6, 7B 6 / 31 / 2, 13B 10 / 32 / 6. Email splits between SFT
+  and DPO (7B 12 / 15 / 1); Q&A changes mostly at SFT (7B 25 / 7 / 1). 1B detects more because it has 5x the answers
+- Consistent story shifts at SFT -> DPO (d, 1B / 7B / 13B, all significant): word length +0.77 / +1.32 / +1.29,
+  nominalizations +0.85 / +0.90 / +1.01, attributive adjectives +0.80 / +1.12 / +0.93, present tense -0.41 / -0.60 /
+  -0.45, demonstrative pronouns -0.42 / -0.64 / -0.49. Email: word length +1.32 / +1.18 / +1.35, nominalizations
+  +0.96 / +0.61 / +1.02, attributive adjectives +1.14 / +0.61 / +1.06, past tense -0.42 / -0.58 / -0.51
+- Same direction as RQ1's AI-vs-human differences, except past tense; matches Reinhart et al.'s description of
+  instruction-tuned models as "noun-heavy, informationally dense"
+- After SFT, OLMo's story values sit mostly inside the five assistants' range; DPO pushes them past it (nominalizations
+  about 2.1-2.4 per 100 tokens vs 0.49 (ChatGPT) to 1.04 (DeepSeek) for the assistants and 0.69 for humans)
+- Robustness: story shifts hold when SFT and DPO answers are length-matched (7B: word length +1.35, attributive
+  adjectives +1.33); email shrinks by about half (only word length holds); length-matched sets are small (5-38 prompts),
+  so this is supporting evidence. The natural-ending check changes nothing at SFT -> DPO (tuned stages rarely hit the cap)
+- Base -> SFT: "you" in email rises at all sizes (+0.49 / +0.89 / +0.61); Q&A word length and nominalizations drop at
+  all sizes; story changes disagree across sizes (large at 1B only)
+- Reading (7B, five story prompts): DPO prose is more ornate and description-heavy than SFT's (panoramic openings,
+  stacked adjectives, abstract nouns); SFT is plainer and sometimes off-track
+- On-task audit (in progress): 120 blind answers (1B and 7B); two LLM labelers agree on 103 (86%, Cohen's kappa 0.76),
+  all disagreements adjacent; 17 left for an author to decide
+- Caveats: base -> SFT mixes stage and prompt frame (control at 1B only); 1B k=5 vs 7B/13B one answer per prompt and a
+  different release; the four trajectory-chart features were chosen after results (all 11 focus features are in the
+  heatmap)
+  
