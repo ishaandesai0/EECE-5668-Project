@@ -2,9 +2,10 @@
     python src/olmo_tracing/plot_grammar.py
 
 Writes three figures to results/figures/ (PNG for slides, PDF for the report):
-  rq2_grammar_trajectory  slide figure: four headline story features across the four stages
-  rq2_grammar_heatmap     report figure: every focus feature, transition and size as one grid
-  rq2_grammar_sft_dpo     detail figure: the SFT->DPO change with 95% intervals
+  rq2_grammar_trajectory           slide figure: four headline story features across the four stages
+  rq2_grammar_trajectory_relative  the same, divided by the human rate so all panels share one scale
+  rq2_grammar_heatmap              report figure: every focus feature, transition and size as one grid
+  rq2_grammar_sft_dpo              detail figure: the SFT->DPO change with 95% intervals
 """
 from pathlib import Path
 
@@ -87,7 +88,8 @@ def trajectory(means, ref, category="story"):
     """Slide figure: mean of each headline feature at each stage, one line per OLMo size. The shaded
     band is the range of the five assistants (lowest to highest model), the dotted line their
     average, and the dashed line the human references. Each panel has its own scale."""
-    fig, axes = plt.subplots(1, len(HEADLINE), figsize=(13, 3.8))
+    # a narrower canvas makes text and markers larger once the figure is scaled to the page width
+    fig, axes = plt.subplots(1, len(HEADLINE), figsize=(10.5, 3.6))
     x = range(len(STAGES))
     for ax, feat in zip(axes, HEADLINE):
         if ref is not None:
@@ -99,17 +101,17 @@ def trajectory(means, ref, category="story"):
         for size, (label, color, marker) in SIZES.items():
             ax.plot(x, means[size][feat], marker=marker, color=color, linewidth=2, label=label)
         ax.set_xticks(list(x))
-        ax.set_xticklabels([SHORT[s] for s in STAGES])
-        ax.set_title(LABELS[feat], fontsize=11)
-        ax.set_ylabel(UNITS.get(feat, "per 100 tokens"), fontsize=9)
+        ax.set_xticklabels([SHORT[s].replace("Instruct", "RLVR") for s in STAGES], fontsize=9.5)
+        ax.tick_params(axis="y", labelsize=9.5)
+        ax.set_title(LABELS[feat], fontsize=12)
+        ax.set_ylabel(UNITS.get(feat, "per 100 tokens"), fontsize=10)
         ax.grid(axis="y", alpha=0.3)
     handles, labels = axes[0].get_legend_handles_labels()
     order = [labels.index(l) for l in [SIZES[s][0] for s in SIZES] if l in labels] + \
             [i for i, l in enumerate(labels) if l not in [SIZES[s][0] for s in SIZES]]
     fig.legend([handles[i] for i in order], [labels[i] for i in order], loc="lower center",
-               ncol=len(labels), fontsize=9, frameon=False)
-    fig.suptitle(f"Grammar shifts at DPO ({dict(PANELS)[category].lower()})", fontsize=12)
-    fig.tight_layout(rect=[0, 0.08, 1, 1])
+               ncol=len(labels), fontsize=9.5, frameon=False)
+    fig.tight_layout(rect=[0, 0.09, 1, 1])
     save(fig, "rq2_grammar_trajectory")
 
 
