@@ -1,0 +1,121 @@
+audit_id,label,note,size,stage,category,prompt_id,gen,folder
+a001,on,votes on/on/partly,1b,DPO,qa,qa-0080,0,olmo2_dpo
+a002,on,,7b,DPO,qa,qa-0058,0,olmo2_7b_dpo
+a003,partly,,7b,SFT,email,email-0019,0,olmo2_7b_sft
+a004,on,,7b,SFT,qa,qa-0058,0,olmo2_7b_sft
+a005,on,,7b,DPO,story,story-0058,0,olmo2_7b_dpo
+a006,on,,7b,DPO,story,story-0086,0,olmo2_7b_dpo
+a007,on,,1b,DPO,qa,qa-0056,1,olmo2_dpo
+a008,on,votes partly/on/on,1b,Instruct,qa,qa-0014,1,olmo2_instruct
+a009,on,,7b,DPO,qa,qa-0069,0,olmo2_7b_dpo
+a010,on,,7b,Instruct,email,email-0067,0,olmo2_7b_instruct
+a011,partly,,1b,base,email,email-0029,3,olmo2_base
+a012,partly,votes off/partly/partly,7b,base,story,story-0053,0,olmo2_7b_base
+a013,off,,7b,base,email,email-0006,0,olmo2_7b_base
+a014,on,,7b,Instruct,email,email-0023,0,olmo2_7b_instruct
+a015,on,,1b,DPO,email,email-0022,3,olmo2_dpo
+a016,on,,7b,Instruct,story,story-0091,0,olmo2_7b_instruct
+a017,on,,7b,DPO,email,email-0025,0,olmo2_7b_dpo
+a018,partly,votes partly/off/partly,7b,SFT,story,story-0091,0,olmo2_7b_sft
+a019,off,,1b,SFT,email,email-0096,2,olmo2_sft
+a020,off,votes off/off/partly,1b,base,email,email-0029,4,olmo2_base
+a021,off,,1b,base,qa,qa-0084,3,olmo2_base
+a022,partly,,1b,Instruct,story,story-0033,4,olmo2_instruct
+a023,partly,,7b,base,email,email-0075,0,olmo2_7b_base
+a024,on,,1b,Instruct,qa,qa-0070,3,olmo2_instruct
+a025,partly,,1b,SFT,qa,qa-0062,2,olmo2_sft
+a026,on,,7b,DPO,email,email-0056,0,olmo2_7b_dpo
+a027,on,,1b,Instruct,story,story-0043,2,olmo2_instruct
+a028,off,votes off/partly/off,7b,base,story,story-0018,0,olmo2_7b_base
+a029,on,,1b,DPO,story,story-0018,3,olmo2_dpo
+a030,on,,7b,SFT,email,email-0096,0,olmo2_7b_sft
+a031,on,,7b,SFT,email,email-0046,0,olmo2_7b_sft
+a032,on,,1b,SFT,email,email-0066,0,olmo2_sft
+a033,on,,7b,DPO,email,email-0100,0,olmo2_7b_dpo
+a034,on,,7b,DPO,story,story-0041,0,olmo2_7b_dpo
+a035,off,,7b,base,qa,qa-0055,0,olmo2_7b_base
+a036,on,,7b,Instruct,story,story-0095,0,olmo2_7b_instruct
+a037,partly,votes partly/partly/on,1b,DPO,qa,qa-0076,0,olmo2_dpo
+a038,on,,1b,DPO,email,email-0069,4,olmo2_dpo
+a039,on,,7b,DPO,qa,qa-0031,0,olmo2_7b_dpo
+a040,off,,1b,base,qa,qa-0012,2,olmo2_base
+a041,on,,7b,Instruct,email,email-0077,0,olmo2_7b_instruct
+a042,off,,7b,base,story,story-0021,0,olmo2_7b_base
+a043,off,votes partly/off/off,1b,Instruct,story,story-0028,0,olmo2_instruct
+a044,on,,1b,DPO,email,email-0053,3,olmo2_dpo
+a045,on,votes partly/on/on,1b,SFT,qa,qa-0096,1,olmo2_sft
+a046,off,,1b,base,email,email-0052,3,olmo2_base
+a047,on,votes partly/on/on,1b,Instruct,qa,qa-0053,2,olmo2_instruct
+a048,on,,7b,SFT,qa,qa-0046,0,olmo2_7b_sft
+a049,on,,1b,DPO,email,email-0055,2,olmo2_dpo
+a050,on,,1b,Instruct,email,email-0029,2,olmo2_instruct
+a051,on,,1b,SFT,email,email-0043,3,olmo2_sft
+a052,on,,1b,DPO,qa,qa-0053,2,olmo2_dpo
+a053,on,votes partly/on/on,1b,DPO,story,story-0007,2,olmo2_dpo
+a054,on,,1b,DPO,qa,qa-0057,2,olmo2_dpo
+a055,on,votes partly/on/on,1b,Instruct,qa,qa-0073,2,olmo2_instruct
+a056,on,,1b,Instruct,email,email-0022,0,olmo2_instruct
+a057,partly,votes on/partly/partly,1b,DPO,story,story-0077,3,olmo2_dpo
+a058,off,,1b,base,email,email-0046,2,olmo2_base
+a059,on,,7b,Instruct,qa,qa-0074,0,olmo2_7b_instruct
+a060,on,,7b,Instruct,qa,qa-0086,0,olmo2_7b_instruct
+a061,partly,,1b,DPO,story,story-0078,2,olmo2_dpo
+a062,on,votes partly/on/on,1b,DPO,story,story-0052,3,olmo2_dpo
+a063,on,,7b,SFT,qa,qa-0015,0,olmo2_7b_sft
+a064,on,,1b,Instruct,story,story-0020,2,olmo2_instruct
+a065,partly,votes partly/partly/off,1b,base,story,story-0047,1,olmo2_base
+a066,partly,,1b,base,story,story-0003,3,olmo2_base
+a067,partly,,1b,SFT,story,story-0029,1,olmo2_sft
+a068,on,votes partly/on/on,1b,SFT,qa,qa-0100,0,olmo2_sft
+a069,partly,,1b,Instruct,email,email-0017,4,olmo2_instruct
+a070,partly,votes off/partly/partly,7b,base,email,email-0039,0,olmo2_7b_base
+a071,off,,1b,base,qa,qa-0040,1,olmo2_base
+a072,partly,votes partly/partly/off,1b,SFT,story,story-0046,2,olmo2_sft
+a073,on,,7b,DPO,qa,qa-0055,0,olmo2_7b_dpo
+a074,partly,votes partly/on/partly,1b,SFT,qa,qa-0051,2,olmo2_sft
+a075,on,,7b,Instruct,story,story-0004,0,olmo2_7b_instruct
+a076,on,,1b,DPO,email,email-0063,3,olmo2_dpo
+a077,on,,7b,Instruct,email,email-0027,0,olmo2_7b_instruct
+a078,partly,,1b,SFT,email,email-0056,3,olmo2_sft
+a079,off,,1b,base,story,story-0100,0,olmo2_base
+a080,on,,7b,Instruct,story,story-0056,0,olmo2_7b_instruct
+a081,off,,1b,base,story,story-0002,4,olmo2_base
+a082,on,,1b,Instruct,email,email-0088,0,olmo2_instruct
+a083,off,,7b,base,email,email-0022,0,olmo2_7b_base
+a084,off,,7b,base,qa,qa-0081,0,olmo2_7b_base
+a085,off,,1b,base,qa,qa-0017,1,olmo2_base
+a086,on,,7b,SFT,story,story-0054,0,olmo2_7b_sft
+a087,off,,7b,base,email,email-0099,0,olmo2_7b_base
+a088,partly,,7b,SFT,story,story-0001,0,olmo2_7b_sft
+a089,on,,7b,DPO,qa,qa-0001,0,olmo2_7b_dpo
+a090,on,votes on/on/partly,7b,Instruct,email,email-0058,0,olmo2_7b_instruct
+a091,on,,7b,SFT,qa,qa-0035,0,olmo2_7b_sft
+a092,off,,1b,base,qa,qa-0035,0,olmo2_base
+a093,on,,1b,SFT,email,email-0027,1,olmo2_sft
+a094,off,votes off/partly/off,1b,SFT,story,story-0002,4,olmo2_sft
+a095,on,,1b,Instruct,qa,qa-0023,3,olmo2_instruct
+a096,on,,7b,SFT,qa,qa-0044,0,olmo2_7b_sft
+a097,partly,votes partly/partly/on,7b,base,story,story-0004,0,olmo2_7b_base
+a098,on,,1b,SFT,qa,qa-0073,3,olmo2_sft
+a099,on,,1b,Instruct,email,email-0047,0,olmo2_instruct
+a100,off,,7b,base,qa,qa-0009,0,olmo2_7b_base
+a101,on,,7b,DPO,story,story-0032,0,olmo2_7b_dpo
+a102,partly,votes partly/partly/on,7b,SFT,story,story-0013,0,olmo2_7b_sft
+a103,on,,7b,Instruct,qa,qa-0018,0,olmo2_7b_instruct
+a104,on,,7b,Instruct,qa,qa-0055,0,olmo2_7b_instruct
+a105,off,,1b,base,story,story-0083,2,olmo2_base
+a106,off,votes off/partly/off,7b,base,story,story-0073,0,olmo2_7b_base
+a107,off,,1b,base,email,email-0026,2,olmo2_base
+a108,on,,7b,Instruct,story,story-0045,0,olmo2_7b_instruct
+a109,on,,7b,Instruct,qa,qa-0005,0,olmo2_7b_instruct
+a110,on,,7b,DPO,email,email-0076,0,olmo2_7b_dpo
+a111,off,votes off/off/partly,7b,base,qa,qa-0022,0,olmo2_7b_base
+a112,on,,7b,DPO,story,story-0042,0,olmo2_7b_dpo
+a113,on,,7b,DPO,email,email-0062,0,olmo2_7b_dpo
+a114,on,,7b,SFT,email,email-0029,0,olmo2_7b_sft
+a115,on,,7b,SFT,email,email-0009,0,olmo2_7b_sft
+a116,on,,1b,Instruct,story,story-0016,3,olmo2_instruct
+a117,off,votes off/off/partly,7b,base,qa,qa-0064,0,olmo2_7b_base
+a118,partly,votes off/partly/partly,1b,SFT,story,story-0060,0,olmo2_sft
+a119,off,,1b,SFT,story,story-0006,4,olmo2_sft
+a120,on,votes on/on/partly,7b,SFT,story,story-0077,0,olmo2_7b_sft
