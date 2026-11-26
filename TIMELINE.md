@@ -269,8 +269,12 @@ Dates below are working targets, not hard deadlines except the two in bold.
   all sizes; story changes disagree across sizes (large at 1B only)
 - Reading (7B, five story prompts): DPO prose is more ornate and description-heavy than SFT's (panoramic openings,
   stacked adjectives, abstract nouns); SFT is plainer and sometimes off-track
-- On-task audit (in progress): 120 blind answers (1B and 7B); two LLM labelers agree on 103 (86%, Cohen's kappa 0.76),
-  all disagreements adjacent; 17 left for an author to decide
+- On-task audit (120 blind answers, 1B and 7B, all four stages; three LLM labelers from two model families, majority
+  vote, 92/120 unanimous, no three-way splits; an author reviewed 60 and agreed): on-task base 0/15 and 0/15, SFT 6/15
+  and 11/15, DPO 12/15 and 15/15, Instruct 12/15 and 15/15 (1B and 7B). SFT stories are weakest (0/5 and 2/5). Base
+  never does the task, so base -> SFT reflects the shift into task-following, not style; style claims are for SFT ->
+  DPO -> Instruct. Part of the story SFT -> DPO shift may reflect task completion, but similar shifts appear in 7B Q&A
+  and email, where SFT is already on-task. 13B not audited (same truncation rates as 7B)
 - Caveats: base -> SFT mixes stage and prompt frame (control at 1B only); 1B k=5 vs 7B/13B one answer per prompt and a
   different release; the four trajectory-chart features were chosen after results (all 11 focus features are in the
   heatmap)
