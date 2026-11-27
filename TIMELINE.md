@@ -150,7 +150,6 @@ Dates below are working targets, not hard deadlines except the two in bold.
   words and recurring character names that differ by model
 - Caveats: AIs and humans got different instructions (part of the "shared voice" is task); the
   human test split is small (~20 per category), so quote the CV AUC; dash features are collinear
-  
 
 ## RQ2 results so far (k=5: ~500 answers per category and stage, `stage_trace.py`; charts in `reports/figures/`)
 
@@ -179,7 +178,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
 ## RQ2 preference-data check (`preference_check.py`; 36,215 pairs from allenai/olmo-2-0425-1b-preference-mix)
 
 - Question: does the DPO preference data reward the habits that jump at DPO? Chosen and rejected answers come from
-  23 different generator models (Qwen2.5, gemma-2, gpt-4, falcon, mpt, ...) and only ~0.01% of pairs share a model,
+  22 different generator models (Qwen2.5, gemma-2, gpt-4, falcon, mpt, ...) and only ~0.01% of pairs share a model,
   so "chosen" is confounded with "written by a stronger model". Controls: within-generator fixed effects (21 of 22
   generators appear in both roles, 94% of answers), length-matched pairs, on-policy pairs (rejected = the SFT model's
   own answer, n=1,867), and a keyword guess at prompt type (prompts are mostly general chat: 32,727 other, 2,067
@@ -278,4 +277,3 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - Caveats: base -> SFT mixes stage and prompt frame (control at 1B only); 1B k=5 vs 7B/13B one answer per prompt and a
   different release; the four trajectory-chart features were chosen after results (all 11 focus features are in the
   heatmap)
-  
