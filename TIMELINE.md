@@ -43,7 +43,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
 
 ## Phase 2 — RQ1 analysis + midterm writeup (Oct 28 → Nov 8)
 
-- [x] Feature extraction v2 (Stephany, Nov 1): subject lines, titles and closing offers stripped and
+- [x] Feature extraction v2 (Nov 1): subject lines, titles and closing offers stripped and
       kept as flags; placeholders, em-dash vs any-dash, markdown, Juzek/Kobak word rates, MATTR
       (window 25), typography; `exclude` flag (story-0005 + 8 refusals = 32 rows); 7,800 rows. Also
       `make_split.py` (80/20 prompt split, seed 5668), `rank_words.py` (log-odds word rankings) and
@@ -53,14 +53,15 @@ Dates below are working targets, not hard deadlines except the two in bold.
       fewer hedges in email (human-vs-AI AUC, effect sizes, length-matched check all done)
 - [x] Commit `src/classifier/classify.py`
 - [x] Grammatical features (`extract_biber.py`, `classify_grammar.py`); human-vs-AI uses the
-      all-dashes column, not the true em dash (Stephany, Nov 3)
+      all-dashes column, not the true em dash (Nov 3)
 - [x] Midterm report (4 pages, NeurIPS template; submitted)
 - [x] Midterm presentation (presented)
 - [x] Team meeting (Nov 6): owners set; RQ2 base format = plain `Request:` / `Response:` frame
       (chat template for the tuned stages)
 - RQ2: Explorer GPU environment works (V100s need the `cu126` PyTorch build). Done: gen 0, k=5 (five
-  answers per prompt per stage) and the one-frame control (`--scaffold-all`). Preference-data check done (see below). 7B and 13B size checks done (see below). Open: grammar features on the OLMo answers, top-p sensitivity run
-- Optional RQ1 extras if time: opener features (strongest fingerprints seen: "The first" /
+  answers per prompt per stage) and the one-frame control (`--scaffold-all`). Preference-data check done (see below). 7B and 13B size checks done (see below). Grammar features on the OLMo
+  answers done (see "RQ2 grammar trace"). Top-p sensitivity run moved to future work
+- Optional RQ1 extras if time (opener classifier now in Phase 5): opener features (strongest fingerprints seen: "The first" /
   "The last", "Imagine you"), a larger unpaired human baseline for the word rankings
 
 ## **Mon Nov 9 — Midterm report + presentation due**
@@ -69,7 +70,9 @@ Dates below are working targets, not hard deadlines except the two in bold.
 
 - [x] Pull OLMo 2 base / SFT / DPO / instruct checkpoints (1B; cached on Explorer)
 - [x] Run the 300 prompts through all 4 stages: gen 0, k=5, and the one-frame control (30 prompts per category)
-- [ ] Incorporate any midterm feedback into scope
+- [x] Incorporate midterm feedback into scope: stage-by-stage charts for each habit (Figures 1 and 3), 7B and 13B
+      size checks; the professor's shared-opening question is partly answered with the opener classifier (Phase 5),
+      with the full shared-opening run as future work
 
 ## Phase 4 — RQ2 analysis (Nov 16 → Nov 22)
 
@@ -79,11 +82,19 @@ Dates below are working targets, not hard deadlines except the two in bold.
 
 ## Thanksgiving week (Nov 23 → Nov 29) — reduced capacity; RQ3 setup (prompts, metric code)
 
+- [x] RQ3 scripts: `src/interventions/verbalized_sampling.py` and `diversity.py`
+
 ## Phase 5 — RQ3 interventions (Nov 30 → Dec 6)
 
-- [ ] Prompting interventions: style instructions, human few-shot examples, verbalized sampling
-- [ ] If time allows: start LoRA fine-tune of a small open model (stretch — don't let it
-      block the prompting-only results)
+- [x] Verbalized Sampling on DeepSeek Flash and Gemini 3.8 Flash, 59 held-out test prompts (Nov 30; see
+      "RQ3 results so far")
+- [ ] RQ3 on-task audit: blind sample of baseline vs Verbalized Sampling answers, same method as the RQ2 audit
+- [x] RQ3 human-likeness: Verbalized Sampling answers scored with the RQ1 human-vs-AI classifier. More
+      varied but not more human-like; Gemini emails and DeepSeek stories score more AI-like
+- [ ] Opener classifier: identify the model from the first few words of each story, after stripping titles
+      (answers part of the professor's midterm question). Dropping the first sentence and rerunning the RQ1 classifier
+      was skipped: the features are whole-text rates that ignore the opening words, so it could not change much
+- Dropped for time: style instructions, human few-shot examples, LoRA fine-tune (future work)
 
 - Presentation moved up a week: present RQ1 + RQ2 in full and RQ3 as partial results, full RQ3 in the report
 - [ ] Final presentation slides, due Mon Dec 7
@@ -92,9 +103,10 @@ Dates below are working targets, not hard deadlines except the two in bold.
 
 ## Phase 6 — RQ3 evaluation, consolidation + final report (Dec 7 → Dec 13)
 
-- [ ] Self-BLEU / Distinct-n across each model's k=5 generations (mode-collapse check)
-- [ ] Pairwise LLM-as-judge comparisons, both answer orders
-- [ ] Small human evaluation
+- [x] Self-BLEU / Distinct-n across each model's five answers per prompt, also on the first 50 words (`diversity.py`)
+- Pairwise LLM-as-judge comparisons moved to future work: LLM judges favor longer answers, and Verbalized
+  Sampling answers are much shorter, so the comparison would be biased against it
+- Small human evaluation dropped for time (future work)
 - [ ] Consolidate RQ1 + RQ2 + RQ3 into final report + slides
 - RQ3 + final report compressed into 2 weeks (was 3) to absorb the midterm date moving a
   week later — tightest part of the whole timeline, don't let Phase 5 slip
@@ -124,8 +136,9 @@ Dates below are working targets, not hard deadlines except the two in bold.
   every model writes [placeholders] in 92-100% of emails; Gemini refused one suicide-themed story
   prompt in 4 of 5 generations. Openers are partly prompt-driven: check how many prompts
   account for each model's top openers.
-- OLMo 1B base/SFT answers are often off-task, so some stage differences are task failure, not
-  style; the RQ2 trace is descriptive (checkpoints show when, not why)
+- OLMo base answers never do the task and SFT answers often don't (on-task audit, see "RQ2 grammar trace"), so
+  base is treated as a pretraining reference and style claims are for SFT -> DPO -> Instruct; the RQ2 trace is
+  descriptive (checkpoints show when, not why)
 
 ## RQ1 results so far (cleaned v2 features, Nov 1; numbers for the report)
 
@@ -146,7 +159,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
   writer (the 2023-era tells have faded)
 - Typography depends on category within a model (Gemini curly-quote share .10 in Q&A vs .62 in
   email); ChatGPT is ~1.0 curly everywhere, Claude 0; double spaces only from Grok
-- Word rankings (Stephany): few significant AI words (z>3: 3 Q&A, 14 email, 7 story), mostly task
+- Word rankings: few significant AI words (z>3: 3 Q&A, 14 email, 7 story), mostly task
   words and recurring character names that differ by model
 - Caveats: AIs and humans got different instructions (part of the "shared voice" is task); the
   human test split is small (~20 per category), so quote the CV AUC; dash features are collinear
@@ -194,7 +207,10 @@ Dates below are working targets, not hard deadlines except the two in bold.
   [-0.09, +0.06], ns). Chosen answers on story prompts average .17 dashes per 100 words, while the DPO model writes
   ~1.0 in our stories, so the dash jump at DPO is not explained by this data. Hypothesis (untested): DPO amplifies
   a habit beyond what the data shows. Closing offers are not favored either (within generator -0.03)
-- Caveats: 36K of 378K pairs; preference labels very likely come from an LLM judge (not verified for this mix);
+- Em dashes only (`emdash_per100`, excludes "--" from code): same picture. Chosen .25 vs rejected .48 per 100
+  words; within generator -0.02 [-0.03, -0.01]; story prompts -0.05 [-0.09, +0.03], ns; on-policy ns. The chosen
+  answer has more in 56% of differing pairs, so the mean and the win share disagree (heavy tail in rejected)
+- Caveats: 36K of 378K pairs; preference labels come from an LLM judge (Tülu 3 pipeline, Lambert et al. 2024);
   the prompts are general chat, not our stories/emails; the prompt-type guess is crude; correlational, and effects
   are small (quote effect sizes, not p-values)
 
@@ -248,7 +264,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - Caveats: the classifier learned the five assistants, so the score is relative (stage against stage); story
   separation is weak (AUC .73); we did not check which features drive the scores
 
-## RQ2 grammar trace (Stephany; `stage_grammar.py`, `plot_grammar.py`; 66 Biber features; 1B k=5, 7B and 13B one pass)
+## RQ2 grammar trace (`stage_grammar.py`, `plot_grammar.py`; 66 Biber features; 1B k=5, 7B and 13B one pass)
 
 - DPO is where grammar shifts, at all three sizes. Stories, features significant after Benjamini-Hochberg (of 66) at
   base -> SFT / SFT -> DPO / DPO -> Instruct: 1B 29 / 51 / 6, 7B 6 / 31 / 2, 13B 10 / 32 / 6. Email splits between SFT
@@ -277,3 +293,20 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - Caveats: base -> SFT mixes stage and prompt frame (control at 1B only); 1B k=5 vs 7B/13B one answer per prompt and a
   different release; the four trajectory-chart features were chosen after results (all 11 focus features are in the
   heatmap)
+
+## RQ3 results so far (Verbalized Sampling; `verbalized_sampling.py`, `diversity.py`; tables in `reports/tables/rq3_diversity/`)
+
+- Setup: one call asks for five responses with stated probabilities, using the authors' "tails" prompt (each probability
+  below 0.10); DeepSeek Flash and Gemini 3.8 Flash, 59 held-out test prompts; output cap 12,000 tokens. Baseline: the five
+  separate RQ1 samples on the same prompts
+- Diversity (first 50 words, baseline -> VS). Self-BLEU: DeepSeek Q&A 37.7 -> 8.7, Gemini Q&A 36.6 -> 7.0, DeepSeek email
+  65.4 -> 10.4, Gemini email 62.7 -> 7.3, DeepSeek story 28.1 -> 4.7, Gemini story 14.3 -> 2.5 (4-9x less repetitive).
+  Distinct-2 rises in every cell (e.g. Gemini email .53 -> .93)
+- Length (mean words, baseline -> VS; human): Q&A 308 -> 91 and 338 -> 131 (human 127); email 96 -> 57 and 140 -> 92
+  (human 118); story 933 -> 161 and 900 -> 291 (human 404). 34-83% shorter; near human length for Q&A, below it for
+  email and well below it for stories
+- Caveats: the five VS answers come from one reply in which the model is told to vary them, the baseline from five
+  separate calls; few VS emails reach 50 words (9 and 14 of 20 prompts), so the email rows cover different prompts;
+  Gemini used ~350 hidden reasoning tokens per VS call vs at most 2 in the baseline; the measures count shared wording,
+  not shared plots. Human-likeness: more varied but not more human-like (Phase 5). Quality: on-task audit in
+  progress (Phase 5)
