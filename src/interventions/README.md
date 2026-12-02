@@ -1,8 +1,8 @@
 # src/interventions/ (RQ3: more varied writing)
 
-Two scripts. Run both from the repo root with the venv active. `verbalized_sampling.py` calls paid APIs (keys in
-`.env`, the same as `src/collection/collect.py`); `diversity.py` is free and works on saved answers. Needs
-`sacrebleu` (`pip install sacrebleu`).
+Three scripts. Run them from the repo root with the venv active. `verbalized_sampling.py` calls paid APIs (keys in
+`.env`, the same as `src/collection/collect.py`); `diversity.py` and `audit_vs.py` are free and work on saved answers.
+`diversity.py` needs `sacrebleu` (`pip install sacrebleu`).
 
 ## verbalized_sampling.py
 
@@ -65,3 +65,28 @@ put every model you want to compare in one command). Final copies are in `report
 varied ideas. OLMo and the assistants were sampled with different settings, so do not compare them with each other;
 compare stages within OLMo, or a model with its `_vs` version. Leave the base model out of stage comparisons, since
 its answers mostly do not do the task. Neither script measures quality.
+
+## audit_vs.py
+
+Blind on-task audit of the verbalized-sampling (VS) answers, the quality check for RQ3, with the same labels as the RQ2
+audit: **on** (does the task in the requested form), **partly** (right topic or form, but drifts, rambles, repeats or
+breaks off) and **off** (wrong form or topic, garbled, continues the prompt, or meta-text). For DeepSeek and Gemini it
+draws 5 held-out test prompts per category and, for each prompt, one random baseline answer and one random VS answer
+(60 answers), shuffles them and hides the model and condition (seed 5668).
+
+```bash
+python src/interventions/audit_vs.py               # writes audit_vs_blind.csv/.txt (to label) and audit_vs_key.csv
+python src/interventions/audit_vs.py --summarize   # after labels_<name>.csv files (columns id,label) are saved
+```
+
+Files go to `results/tables/rq3_audit/` (final copies in `reports/tables/rq3_audit/`). Label with at least two
+independent labelers, each in a fresh chat (the blind file is split into batches of 15 answers to paste). The summary
+prints pairwise agreement and Cohen's kappa, majority-vote counts by model, category and condition, and lists answers
+with no majority for an author to decide.
+
+Results (Claude Opus 5.5 at max effort and at medium effort, ChatGPT gpt-6): VS stayed on task. On-task answers out of 30
+(VS / baseline): 30 / 30, 30 / 29 and 27 / 26 for the three labelers; majority vote 30 / 29; none off-task, and the
+"partly" calls fall in both conditions. Raw agreement is 88-98% pairwise (53 of 60 unanimous). Kappa is uninformative
+(0.00-0.23) because one labeler marked every answer on-task, so report raw agreement and counts. The audit is near
+ceiling: it rules out a large drop in task-following, not a small one, and it does not measure writing quality. Do not
+open `audit_vs_key.csv` until labeling is finished, since it reveals the condition.

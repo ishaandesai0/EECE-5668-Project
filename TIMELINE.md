@@ -71,7 +71,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - [x] Pull OLMo 2 base / SFT / DPO / instruct checkpoints (1B; cached on Explorer)
 - [x] Run the 300 prompts through all 4 stages: gen 0, k=5, and the one-frame control (30 prompts per category)
 - [x] Incorporate midterm feedback into scope: stage-by-stage charts for each habit (Figures 1 and 3), 7B and 13B
-      size checks; the professor's shared-opening question is partly answered with the opener classifier (Phase 5),
+      size checks; the TA's shared-opening question is partly answered with the opener classifier (Phase 5),
       with the full shared-opening run as future work
 
 ## Phase 4 — RQ2 analysis (Nov 16 → Nov 22)
@@ -88,11 +88,16 @@ Dates below are working targets, not hard deadlines except the two in bold.
 
 - [x] Verbalized Sampling on DeepSeek Flash and Gemini 3.8 Flash, 59 held-out test prompts (Nov 30; see
       "RQ3 results so far")
-- [ ] RQ3 on-task audit: blind sample of baseline vs Verbalized Sampling answers, same method as the RQ2 audit
+- [x] RQ3 on-task audit (`audit_vs.py`; labels in `reports/tables/rq3_audit/`): 60 blind answers (DeepSeek and Gemini, 5
+      held-out test prompts per category, one baseline and one VS answer each), three LLM labelers (Claude Opus 5.5 at max and
+      medium effort, ChatGPT gpt-6), RQ2 rubric. On-task out of 30 (VS / baseline): claude1 30 / 30, claude2 30 / 29, gpt-6
+      27 / 26; majority 30 / 29; none off-task, and the "partly" calls fall in both conditions. 53 of 60 unanimous, pairwise
+      agreement 88-98%; kappa is uninformative (0.00-0.23) because claude1 marked all 60 on-task. Near ceiling: it rules out a
+      big drop in task-following, nothing finer
 - [x] RQ3 human-likeness: Verbalized Sampling answers scored with the RQ1 human-vs-AI classifier. More
       varied but not more human-like; Gemini emails and DeepSeek stories score more AI-like
 - [ ] Opener classifier: identify the model from the first few words of each story, after stripping titles
-      (answers part of the professor's midterm question). Dropping the first sentence and rerunning the RQ1 classifier
+      (answers part of the TA's midterm question). Dropping the first sentence and rerunning the RQ1 classifier
       was skipped: the features are whole-text rates that ignore the opening words, so it could not change much
 - Dropped for time: style instructions, human few-shot examples, LoRA fine-tune (future work)
 
@@ -308,5 +313,4 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - Caveats: the five VS answers come from one reply in which the model is told to vary them, the baseline from five
   separate calls; few VS emails reach 50 words (9 and 14 of 20 prompts), so the email rows cover different prompts;
   Gemini used ~350 hidden reasoning tokens per VS call vs at most 2 in the baseline; the measures count shared wording,
-  not shared plots. Human-likeness: more varied but not more human-like (Phase 5). Quality: on-task audit in
-  progress (Phase 5)
+  not shared plots. Human-likeness: more varied but not more human-like (Phase 5). Quality: the on-task audit found no drop in task-following (Phase 5), though it is near ceiling
