@@ -1,0 +1,10 @@
+category,first_n_words,test_accuracy,cv_accuracy_mean,cv_accuracy_sd
+story,3,0.476,0.489,0.027
+story,5,0.531,0.518,0.032
+story,10,0.581,0.565,0.013
+qa,3,0.554,0.518,0.005
+qa,5,0.55,0.526,0.009
+qa,10,0.522,0.525,0.025
+email,3,0.484,0.474,0.014
+email,5,0.614,0.56,0.016
+email,10,0.588,0.583,0.037
