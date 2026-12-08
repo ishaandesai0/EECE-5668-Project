@@ -1,5 +1,9 @@
 # Project Timeline
 
+**Status: complete (December 2026).** Final presentation given Mon Dec 7; the final report (8 pages, NeurIPS
+template) and slides are in `reports/final_report/`. This file is the project log: plans, decisions and every result
+with its numbers.
+
 Course meets Mondays. Key fixed dates: **midterm report + presentation — Mon Nov 9**
 (moved from Nov 2 — confirmed via TA, as of 10/20), **final presentation — Mon Dec 7** (moved from Dec 14; partial results OK), **final report — Mon Dec 14**. Proposal (submitted 10/5) scoped RQ1 as the guaranteed midterm milestone,
 RQ2 as the core contribution, and RQ3's LoRA fine-tune as a stretch goal.
@@ -48,7 +52,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
       (window 25), typography; `exclude` flag (story-0005 + 8 refusals = 32 rows); 7,800 rows. Also
       `make_split.py` (80/20 prompt split, seed 5668), `rank_words.py` (log-odds word rankings) and
       `data/wordlists/`. Zero-words guard added in `per_100` (texts empty after stripping)
-- [x] RQ1 classifier (`src/classifier/classify.py`, Nov 1): see "RQ1 results so far" below
+- [x] RQ1 classifier (`src/classifier/classify.py`, Nov 1): see "RQ1 results" below
 - [x] Shared "AI voice" vs human: shorter, more uniform sentences, more em dashes (not Claude),
       fewer hedges in email (human-vs-AI AUC, effect sizes, length-matched check all done)
 - [x] Commit `src/classifier/classify.py`
@@ -87,22 +91,30 @@ Dates below are working targets, not hard deadlines except the two in bold.
 ## Phase 5 — RQ3 interventions (Nov 30 → Dec 6)
 
 - [x] Verbalized Sampling on DeepSeek Flash and Gemini 3.8 Flash, 59 held-out test prompts (Nov 30; see
-      "RQ3 results so far")
+      "RQ3 results")
 - [x] RQ3 on-task audit (`audit_vs.py`; labels in `reports/tables/rq3_audit/`): 60 blind answers (DeepSeek and Gemini, 5
       held-out test prompts per category, one baseline and one VS answer each), three LLM labelers (Claude Opus 5.5 at max and
       medium effort, ChatGPT gpt-6), RQ2 rubric. On-task out of 30 (VS / baseline): claude1 30 / 30, claude2 30 / 29, gpt-6
       27 / 26; majority 30 / 29; none off-task, and the "partly" calls fall in both conditions. 53 of 60 unanimous, pairwise
       agreement 88-98%; kappa is uninformative (0.00-0.23) because claude1 marked all 60 on-task. Near ceiling: it rules out a
       big drop in task-following, nothing finer
-- [x] RQ3 human-likeness: Verbalized Sampling answers scored with the RQ1 human-vs-AI classifier. More
-      varied but not more human-like; Gemini emails and DeepSeek stories score more AI-like
-- [ ] Opener classifier: identify the model from the first few words of each story, after stripping titles
-      (answers part of the TA's midterm question). Dropping the first sentence and rerunning the RQ1 classifier
+- [x] RQ3 human-likeness (`src/interventions/ai_likeness_vs.py`): Verbalized Sampling answers scored with the RQ1
+      human-vs-AI classifier (style features only, trained on the train-split prompts, applied to the test prompts). Paired
+      change in P(AI), VS minus baseline [95% CI]: Q&A DeepSeek -0.06 [-0.11, -0.02], Gemini -0.08 [-0.17, -0.00] (VS 0.90
+      and 0.55 vs baselines 0.97 and 0.63; humans 0.28); email DeepSeek +0.03 [-0.05, 0.10], Gemini +0.11 [0.03, 0.18];
+      stories DeepSeek +0.14 [0.08, 0.21], Gemini -0.05 [-0.10, -0.00]. More varied but not clearly more human-like
+- [x] Opener classifier (`src/classifier/classify_openers.py`; answers part of the TA's midterm question): names the
+      model from the first 3 / 5 / 10 words of each answer (titles, subject lines and closing offers stripped; bag of words
+      and word pairs; held-out split and 5-fold prompt-grouped CV). Stories: 48 / 53 / 58% held out (CV 49 / 52 / 56%)
+      against 92% for the full features (chance 20%); Q&A and email 48-61%. Openers are a fingerprint, but most of it
+      is in the rest of the text. Top openers: ChatGPT "The first" in 34% of its stories, across 62 of 99 prompts;
+      DeepSeek 20%; Claude's "The last" (19% with titles) was its titles, and without them its top opener is "the first"
+      at 3%; "Imagine..." opens 78% of Gemini's Q&A answers (the midterm's ~65% was a narrower count). Dropping the first sentence and rerunning the RQ1 classifier
       was skipped: the features are whole-text rates that ignore the opening words, so it could not change much
 - Dropped for time: style instructions, human few-shot examples, LoRA fine-tune (future work)
 
 - Presentation moved up a week: present RQ1 + RQ2 in full and RQ3 as partial results, full RQ3 in the report
-- [ ] Final presentation slides, due Mon Dec 7
+- [x] Final presentation slides; presented Mon Dec 7
 
 ## **Mon Dec 7 — Final presentation**
 
@@ -112,7 +124,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - Pairwise LLM-as-judge comparisons moved to future work: LLM judges favor longer answers, and Verbalized
   Sampling answers are much shorter, so the comparison would be biased against it
 - Small human evaluation dropped for time (future work)
-- [ ] Consolidate RQ1 + RQ2 + RQ3 into final report + slides
+- [x] Consolidate RQ1 + RQ2 + RQ3 into the final report (8 pages, NeurIPS template) and slides
 - RQ3 + final report compressed into 2 weeks (was 3) to absorb the midterm date moving a
   week later — tightest part of the whole timeline, don't let Phase 5 slip
 
@@ -139,13 +151,13 @@ Dates below are working targets, not hard deadlines except the two in bold.
   ("The first..." ChatGPT 34%, DeepSeek 21%; "The last..." Claude 19%) while Gemini/Grok vary;
   Q&A openers differ ("Imagine you..." Gemini 65%+, "Great question" DeepSeek 18% / Claude 8%);
   every model writes [placeholders] in 92-100% of emails; Gemini refused one suicide-themed story
-  prompt in 4 of 5 generations. Openers are partly prompt-driven: check how many prompts
-  account for each model's top openers.
+  prompt in 4 of 5 generations. Openers are partly prompt-driven: check how many prompts account for each model's top openers (done: final
+  counts under the Phase 5 opener classifier).
 - OLMo base answers never do the task and SFT answers often don't (on-task audit, see "RQ2 grammar trace"), so
   base is treated as a pretraining reference and style claims are for SFT -> DPO -> Instruct; the RQ2 trace is
   descriptive (checkpoints show when, not why)
 
-## RQ1 results so far (cleaned v2 features, Nov 1; numbers for the report)
+## RQ1 results (cleaned v2 features, Nov 1; numbers for the report)
 
 - Which model wrote it (AI texts only, held-out prompts, chance .20), Q&A / email / story / pooled:
   all features .86/.69/.92/.74; without typography .82/.63/.91/.70; rhythm + dashes + vocabulary
@@ -169,7 +181,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - Caveats: AIs and humans got different instructions (part of the "shared voice" is task); the
   human test split is small (~20 per category), so quote the CV AUC; dash features are collinear
 
-## RQ2 results so far (k=5: ~500 answers per category and stage, `stage_trace.py`; charts in `reports/figures/`)
+## RQ2 results (k=5: ~500 answers per category and stage, `stage_trace.py`; charts in `reports/figures/`)
 
 - Email format. Subject lines .00 -> .28 -> .68 -> .67 (base -> SFT -> DPO -> Instruct; the 5 assistants average
   .98): d +0.86 [0.74, 0.97] at SFT and +0.87 [0.70, 1.06] at DPO, so they build at both steps. Placeholders per
@@ -299,7 +311,7 @@ Dates below are working targets, not hard deadlines except the two in bold.
   different release; the four trajectory-chart features were chosen after results (all 11 focus features are in the
   heatmap)
 
-## RQ3 results so far (Verbalized Sampling; `verbalized_sampling.py`, `diversity.py`; tables in `reports/tables/rq3_diversity/`)
+## RQ3 results (Verbalized Sampling; `verbalized_sampling.py`, `diversity.py`; tables in `reports/tables/rq3_diversity/`)
 
 - Setup: one call asks for five responses with stated probabilities, using the authors' "tails" prompt (each probability
   below 0.10); DeepSeek Flash and Gemini 3.8 Flash, 59 held-out test prompts; output cap 12,000 tokens. Baseline: the five
@@ -313,4 +325,5 @@ Dates below are working targets, not hard deadlines except the two in bold.
 - Caveats: the five VS answers come from one reply in which the model is told to vary them, the baseline from five
   separate calls; few VS emails reach 50 words (9 and 14 of 20 prompts), so the email rows cover different prompts;
   Gemini used ~350 hidden reasoning tokens per VS call vs at most 2 in the baseline; the measures count shared wording,
-  not shared plots. Human-likeness: more varied but not more human-like (Phase 5). Quality: the on-task audit found no drop in task-following (Phase 5), though it is near ceiling
+  not shared plots. Human-likeness and the on-task audit: see Phase 5.
+- Overall: more varied and still on task, but much shorter and not clearly more human-like

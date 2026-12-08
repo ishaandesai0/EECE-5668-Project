@@ -1,26 +1,45 @@
 # Where Does the AI Voice Come From? Shared and Model-Specific Style in LLM Writing
 
-EECE 5668 (Large Language Models) — Fall 2026 course project
+EECE 5668 (Large Language Models), Northeastern University, Fall 2026 course project
 Team: Ishaan Desai, Stephany Erhabor, Shivam Patel
 
-## Research Questions
+**Status: complete (December 2026).** Final report (8 pages, NeurIPS template) and slides:
+[`reports/final_report/`](reports/final_report/). Midterm report: [`reports/midterm_report/`](reports/midterm_report/).
+Every result with its numbers, plus the plans and decisions along the way: [`TIMELINE.md`](TIMELINE.md).
 
-- **RQ1 — Measuring style.** Which stylistic features are common to LLMs as a
-  group (relative to humans), and which distinguish individual models?
-- **RQ2 — Tracing the source.** Which post-training stage (base → SFT → DPO →
-  RLVR, released as "Instruct") introduces each feature?
-- **RQ3 — Reducing homogenized style.** Can we make model writing more varied
-  and human-like without sacrificing quality?
+LLM text increasingly reads alike, yet users notice that assistants sound different. We collected 7,500 responses
+from five assistants (Claude Sonnet 5.5, GPT-6 Sol, Gemini 3.8 Flash, DeepSeek Flash, Grok 4.3) to 300 everyday
+prompts (Q&A, email, short stories), each paired with a human-written reference, and measured them with interpretable
+style and grammar features. We then traced the same features through every post-training stage of the open OLMo 2
+models, and tested one prompting method for making the writing more varied.
 
-See `reports/midterm_report/` for the midterm write-up, `reports/final_report/` for the final report, and
-`TIMELINE.md` for the week-by-week plan and all results with their numbers.
+## Research questions and findings
 
-## Status
+- **RQ1: Which stylistic features do LLMs share, and which identify one model?** Interpretable style and grammar
+  features name the source assistant with up to 95% accuracy on held-out prompts (chance 20%). Human and AI text
+  separate at AUC 0.89-0.90 (0.73 for stories), and 0.94-0.98 with grammar. Some habits belong to one assistant: Claude
+  titles nearly every story and ends most emails with an offer to revise. The first few words alone name the model
+  48-58% of the time in stories, so openings are part of the fingerprint, but most of it is in the rest of the text.
+- **RQ2: At which training stage do the features appear?** In OLMo 2 (base, SFT, DPO, RLVR at 1B, 7B and 13B) the
+  voice builds in steps. SFT brings email scaffolding (subject lines, placeholders); DPO is the largest step (story
+  dashes rise from 0.20 to 1.03 per 100 words, answers get 1.2-1.6 standard deviations longer, and the grammar turns
+  noun-heavy, past the range of the five assistants); the final RLVR stage changes little. A format control shows that
+  dashes, length and "style" words come from training, while bold and titles mostly depend on the chat template. The
+  public DPO preference data explains length and formatting, through the stronger models that wrote the chosen answers,
+  but not the dashes.
+- **RQ3: Can the writing become more varied without losing quality?** Verbalized Sampling (one call asks for five
+  responses with their probabilities) makes a prompt's answers 4-9x less repetitive on DeepSeek and Gemini and keeps
+  them on task (30/30 vs 29/30 in a blind audit), but they are 34-83% shorter and not clearly more human-like.
 
-RQ1 (style and grammar classifiers) is done. RQ2 is done: the stage trace at 1B, 7B and 13B, the one-frame
-control, the preference-data check, the grammar trace and the on-task audit. RQ3 has its first results
-(Verbalized Sampling on DeepSeek and Gemini, with Self-BLEU, Distinct-n and a human-likeness score); the on-task
-audit and the opener classifier (RQ1) are in progress. Final presentation Mon Dec 7, final report Mon Dec 14.
+## Team contributions
+
+- **Ishaan Desai:** API keys and collection pipeline, generation settings, RQ1 classifier, RQ2 pipeline (generation at
+  three sizes, stage trace, format control, preference-data check), RQ3 verbalized-sampling runs and on-task audit.
+- **Stephany Erhabor:** style and grammatical feature extraction, grammar classifier, train/test split, word rankings,
+  RQ2 grammar trace and robustness checks, and the RQ2 on-task audit design and analysis.
+- **Shivam Patel:** prompt set builder, including the AESLC email category as the human baseline for practical writing,
+  model response review; RQ3 diversity metrics (Self-BLEU, Distinct-n), the verbalized-sampling script, human-likeness
+  scoring of the intervention answers, and the RQ1 opener classifier.
 
 ## Pipeline order
 
@@ -28,87 +47,88 @@ audit and the opener classifier (RQ1) are in progress. Final presentation Mon De
 2. `src/collection/collect.py` -> `data/raw_responses/<assistant>/`
 3. `src/olmo_tracing/generate.py` (needs a GPU; see its README) -> `data/raw_responses/olmo2_*/`
 4. `src/features/extract_features.py`, then `extract_biber.py` -> `results/tables/features.csv`, `biber_features.csv`
-5. `src/classifier/classify.py`, `classify_grammar.py` -> RQ1 results
+5. `src/classifier/classify.py`, `classify_grammar.py` -> RQ1 results; `classify_openers.py` -> the opener classifier
 6. `src/olmo_tracing/stage_trace.py` -> RQ2 results (stage trace, control, intervals)
 7. `src/olmo_tracing/preference_check.py` -> RQ2 "why" (what the DPO preference data rewards)
 8. `src/olmo_tracing/stage_grammar.py`, `plot_grammar.py` -> RQ2 grammar trace; `ai_likeness.py` -> P(AI) by stage;
    `sample_audit.py` -> the blind on-task audit
 9. `src/interventions/verbalized_sampling.py` (paid API calls) -> `data/raw_responses/<model>_vs/`, then
-   `diversity.py` -> RQ3 diversity results
+   `diversity.py` -> RQ3 diversity results, `ai_likeness_vs.py` -> RQ3 human-likeness, `audit_vs.py` -> RQ3 on-task audit
 
-`data/raw_responses/` and `results/` are not committed; the raw responses are shared through the team Drive.
-
+`data/raw_responses/` and `results/` are not committed (large, and regenerated by the scripts). The result tables
+behind the report are committed in `reports/tables/`.
 
 ## Repo layout
 
 ```
 data/
-  prompts/         prompts.jsonl — the 300 fixed prompts (100 qa / 100 email / 100 story),
+  prompts/         prompts.jsonl: the 300 fixed prompts (100 qa / 100 email / 100 story),
                     each already paired with a human_reference; built by src/prompts/
   raw_responses/   k=5 generations per prompt per model, logged with model version + date;
                     also olmo2_base/sft/dpo/instruct folders from RQ2 and olmo2_<stage>_scaffold
-                    folders from the one-frame control (see src/olmo_tracing/)
+                    folders from the one-frame control (not committed)
   human_refs/      unused by the current pipeline: human references ship bundled inside
                     data/prompts/prompts.jsonl (sources in data/human_refs/README.md)
   wordlists/       published word lists (Juzek & Ward, Kobak et al.) + stop words; sources
                     in data/wordlists/README.md
-  splits/          split.json — the 80/20 train/test split by prompt (seed 5668); everyone
-                    uses this file
+  splits/          split.json: the 80/20 train/test split by prompt (seed 5668)
 
 src/
-  prompts/         build_prompts.py — generates data/prompts/prompts.jsonl from
-                    HC3 (qa), AESLC (email), WritingPrompts (story); seeded, rerun only
-                    if the prompt set itself needs to change
-  collection/      collect.py — queries Claude / ChatGPT / DeepSeek / Gemini / Grok with the
-                    locked settings; resumable. See src/collection/README.md for commands
-  features/        extract_features.py — RQ1 style features (one row per response);
-                    extract_biber.py — Biber grammatical features (spaCy + pybiber; slow,
-                    run once); rank_words.py — descriptive AI-vs-human word rankings.
+  prompts/         build_prompts.py: generates data/prompts/prompts.jsonl from
+                    HC3 (qa), AESLC (email), WritingPrompts (story); seeded
+  collection/      collect.py: queries Claude / ChatGPT / DeepSeek / Gemini / Grok with the
+                    locked settings; resumable. See src/collection/README.md
+  features/        extract_features.py: RQ1 style features (one row per response);
+                    extract_biber.py: Biber grammatical features (spaCy + pybiber; slow,
+                    run once); rank_words.py: descriptive AI-vs-human word rankings.
                     See src/features/README.md
-  classifier/      make_split.py — the 80/20 split; classify.py — which model wrote it,
-                    and human vs AI; classify_grammar.py — adds the grammatical features.
+  classifier/      make_split.py: the 80/20 split; classify.py: which model wrote it,
+                    and human vs AI; classify_grammar.py: adds the grammatical features;
+                    classify_openers.py: names the model from the first 3/5/10 words.
                     See src/classifier/README.md
-  olmo_tracing/    RQ2 — generate.py runs the same 300 prompts through OLMo 2 base/SFT/DPO/
-                    Instruct (1B) on a GPU and writes the answers in collect.py's layout;
-                    run_olmo.sbatch is the Slurm wrapper; stage_trace.py compares the features across stages (plus the control and bootstrap intervals);
+  olmo_tracing/    RQ2: generate.py runs the 300 prompts through OLMo 2 base/SFT/DPO/
+                    Instruct at 1B, 7B and 13B on a GPU, in collect.py's layout;
+                    run_olmo.sbatch is the Slurm wrapper; stage_trace.py compares the features
+                    across stages (plus the control and bootstrap intervals);
                     preference_check.py tests what the DPO preference data rewards;
                     stage_grammar.py and plot_grammar.py trace the Biber features across stages;
                     ai_likeness.py scores each stage with the RQ1 human-vs-AI classifier;
                     sample_audit.py draws and summarizes the blind on-task audit.
                     See src/olmo_tracing/README.md
-  interventions/   RQ3 — verbalized_sampling.py asks once for five responses (Zhang et al., 2025);
-                    diversity.py computes Self-BLEU and Distinct-n, also on the first 50 words.
+  interventions/   RQ3: verbalized_sampling.py asks once for five responses (Zhang et al., 2025);
+                    diversity.py computes Self-BLEU and Distinct-n, also on the first 50 words;
+                    ai_likeness_vs.py scores the answers with the RQ1 human-vs-AI classifier;
+                    audit_vs.py draws and summarizes the blind on-task audit.
                     See src/interventions/README.md
 
 notebooks/         exploratory analysis, scratch work
-results/
-  figures/         scripted charts (regenerated, not committed)
-  tables/          features.csv, biber_features.csv, word_rankings/, classifier/, olmo_trace/
-                    (regenerated by the scripts, not committed). features.csv also holds the
-                    olmo2_* rows (14,069 rows in all); classify.py ignores them
+results/           figures/ and tables/ regenerated by the scripts (not committed)
 reports/
-  midterm_report/  the submitted report (PDF) and presentation
-  figures/         RQ2 charts for the final presentation and report
-  tables/          committed result tables: rq2_audit/, rq2_grammar/, rq2_preference/, rq3_diversity/
-  final_report/    the final report (LaTeX source and PDF)
+  midterm_report/  the midterm report (PDF) and presentation
+  final_report/    the final report (LaTeX source and PDF) and the final presentation
+  figures/         charts for the final report and presentation
+  tables/          committed result tables: rq2_audit/, rq2_grammar/, rq2_preference/,
+                    rq3_audit/, rq3_diversity/
 ```
+
+## Data and models
+
+- Prompts and human references: ELI5 questions from HC3 (Guo et al., 2023), work emails from the AESLC Enron corpus
+  (Zhang and Tetreault, 2019) and WritingPrompts (Fan et al., 2018); see `src/prompts/` and `data/human_refs/README.md`.
+- Assistants: claude-sonnet-5-5, gpt-6-sol, gemini-3.8-flash, deepseek-flash, grok-4.3, collected 26-27 October 2026.
+- RQ2: the public OLMo 2 checkpoints (1B from the OLMo-2-0425 release, 7B and 13B from OLMo-2-1124) and the OLMo 2 1B
+  preference data, all from Ai2.
 
 ## Data collection conventions
 
-- Generation settings, locked for every model: **temperature 1.0** (must be >0 — at 0 all
-  k=5 generations would be identical, breaking RQ3's diversity measurement; 1.0 because
-  Claude's current models only accept their default, so 1.0 for everyone keeps sampling
-  identical), **max tokens 4000** (a safety stop, not a target — tokenizers differ, Claude
-  needs ~2 tokens/word vs ~1.3-1.5 for the others, so a tight cap would give each model a
-  different word budget; you pay only for tokens generated), **no custom system prompt**
-  (provider default only). Everything else (top_p, etc.) left at provider defaults.
-- Models: claude-sonnet-5-5, gpt-6-sol, gemini-3.8-flash, deepseek-flash, grok-4.3, each with
-  hidden reasoning turned off or measured (the `reason_tok` column in `--audit`).
-- Log model name, version string, and collection date for every response
-  (model-version drift matters most for whichever model updates most frequently — check
-  each provider's changelog periodically).
-- k = 5 generations per prompt per model, stored under
-  `data/raw_responses/<model>/<prompt_id>/gen_0..4.json`.
+- Generation settings, locked for every model: **temperature 1.0** (must be >0, since at 0 all k=5 generations would
+  be identical, breaking RQ3's diversity measurement; 1.0 because Claude's current models only accept their default,
+  so 1.0 for everyone keeps sampling identical), **max tokens 4000** (a safety stop, not a target: tokenizers differ,
+  so a tight cap would give each model a different word budget), **no custom system prompt** (provider default only).
+  Everything else (top_p, etc.) left at provider defaults.
+- Hidden reasoning turned off or minimized for every model, and measured (the `reason_tok` column in `--audit`).
+- Model name, version string and collection date are logged for every response.
+- k = 5 generations per prompt per model, stored under `data/raw_responses/<model>/<prompt_id>/gen_0..4.json`.
 
 ## Setup
 
@@ -120,12 +140,7 @@ pip install -r requirements.txt
 python -m spacy download en_core_web_sm   # only needed for extract_biber.py
 ```
 
-API keys go in a local `.env` (gitignored; copy `.env.example`) — never commit keys.
+API keys go in a local `.env` (gitignored; copy `.env.example`). Never commit keys.
 
-### Cluster (Explorer, RQ2)
-
-- Logins need an SSH key from Nov 6, 2026 (passwords stop working). Research Computing
-  generates one for you: download `<username>-<date>` and `.pub` from
-  ood.explorer.northeastern.edu (Files -> Home -> `.ssh`, show dotfiles) into `~/.ssh` on
-  your machine, and point MobaXterm at the private key (Advanced SSH settings).
-- GPU environment, job commands, V100 PyTorch note: see `src/olmo_tracing/README.md`.
+The RQ2 generation ran on Northeastern's Explorer cluster (V100 and H200 GPUs, Slurm). The GPU environment, job
+commands and a V100 PyTorch note are in `src/olmo_tracing/README.md`.
